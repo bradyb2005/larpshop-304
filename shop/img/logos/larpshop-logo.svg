@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 175" width="600" height="175">
+  <defs>
+    
+    <linearGradient id="goldFoil" gradientUnits="userSpaceOnUse" x1="115" y1="20" x2="325" y2="95">
+      <stop offset="0%" stop-color="#9A7432" />
+      <stop offset="32%" stop-color="#D5B56C" />
+      <stop offset="55%" stop-color="#EAD092" />
+      <stop offset="80%" stop-color="#B58D45" />
+      <stop offset="100%" stop-color="#8C6828" />
+    </linearGradient>
+  </defs>
+
+  
+  <text x="300" y="82" text-anchor="middle" font-family="&#39;Cinzel&#39;, &#39;Trajan Pro&#39;, &#39;Didot&#39;, &#39;Times New Roman&#39;, serif" font-size="76" font-weight="500" letter-spacing="2">
+    <tspan fill="url(#goldFoil)">LARP</tspan><tspan fill="#141414">SHOP</tspan>
+  </text>
+
+  
+  <text x="300" y="122" text-anchor="middle" font-family="&#39;Montserrat&#39;, &#39;Helvetica Neue&#39;, Arial, sans-serif" font-size="16" font-weight="500" letter-spacing="5.5" fill="#1A1A1A">
+    LUXURY DECOYS &amp; FLEX PROPS
+  </text>
+
+  
+  <text x="300" y="154" text-anchor="middle" font-family="&#39;Montserrat&#39;, &#39;Helvetica Neue&#39;, Arial, sans-serif" font-size="13" font-weight="500" letter-spacing="4" fill="#8C6A2B">
+    EST. 2026
+  </text>
+</svg>

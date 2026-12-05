@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="goldFoilIcon" gradientUnits="userSpaceOnUse" x1="10" y1="20" x2="55" y2="80">
+      <stop offset="0%" stop-color="#9A7432" />
+      <stop offset="32%" stop-color="#D5B56C" />
+      <stop offset="55%" stop-color="#EAD092" />
+      <stop offset="80%" stop-color="#B58D45" />
+      <stop offset="100%" stop-color="#8C6828" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="100" height="100" fill="#FFFFFF" />
+
+  
+  <text x="50" y="76" text-anchor="middle" font-family="&#39;Cinzel&#39;, &#39;Trajan Pro&#39;, &#39;Didot&#39;, &#39;Times New Roman&#39;, serif" font-size="74" font-weight="600" letter-spacing="-1">
+    <tspan fill="url(#goldFoilIcon)">L</tspan><tspan fill="#141414">S</tspan>
+  </text>
+</svg>
