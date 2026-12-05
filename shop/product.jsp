@@ -5,7 +5,7 @@
 <%@ include file="escape.jspf" %>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>Product Details</title></head>
+<head><meta charset="UTF-8"><title>LarpShop | Product Details</title></head>
 <body>
 <%@ include file="header.jsp" %>
 <h2>Product Details</h2>
@@ -25,8 +25,10 @@ catch (NumberFormatException ex)
 
 if (productId > 0)
 {
-    String sql = "SELECT productName, productPrice, productDesc, productImageURL, productImage "
-        + "FROM product WHERE productId = ?";
+    // Column order matches read order below; productImage (a stream) must be read last.
+    String sql = "SELECT p.productName, p.productPrice, p.productDesc, p.productImageURL, "
+        + "c.categoryName, p.believability, p.productImage "
+        + "FROM product p LEFT JOIN category c ON c.categoryId = p.categoryId WHERE p.productId = ?";
     try (Connection con = getConnection();
          PreparedStatement ps = con.prepareStatement(sql))
     {
@@ -43,6 +45,9 @@ if (productId > 0)
                 BigDecimal productPrice = rs.getBigDecimal("productPrice");
                 String productDesc = rs.getString("productDesc");
                 String imageUrl = rs.getString("productImageURL");
+                String categoryName = rs.getString("categoryName");
+                int believability = rs.getInt("believability");
+                boolean hasBelievability = !rs.wasNull();
                 String displayName = productName == null ? "" : productName;
                 boolean hasDatabaseImage;
                 try (InputStream image = rs.getBinaryStream("productImage"))
@@ -51,6 +56,10 @@ if (productId > 0)
                 }
 
                 out.println("<h3>" + escapeHtml(displayName) + "</h3>");
+                if (categoryName != null)
+                    out.println("<p>Category: " + escapeHtml(categoryName) + "</p>");
+                if (hasBelievability)
+                    out.println("<p>Believability: <strong>" + believability + "%</strong></p>");
                 if (productPrice != null)
                     out.println("<p>Price: " + NumberFormat.getCurrencyInstance(Locale.CANADA)
                         .format(productPrice) + "</p>");
@@ -58,7 +67,12 @@ if (productId > 0)
                     out.println("<p>Price unavailable.</p>");
                 if (productDesc != null && !productDesc.isBlank())
                     out.println("<p>" + escapeHtml(productDesc) + "</p>");
-                if (imageUrl != null && !imageUrl.isBlank())
+                // Only show the image if the file exists in shop/img/; otherwise show a placeholder.
+                String imagePath = (imageUrl == null || imageUrl.isBlank()) ? null : application.getRealPath("/" + imageUrl);
+                boolean imageExists = imagePath != null && new java.io.File(imagePath).isFile();
+                if (!imageExists && !hasDatabaseImage)
+                    out.println("<p><em>Product photo coming soon.</em></p>");
+                if (imageExists)
                     out.println("<p><img src=\"" + escapeHtml(imageUrl)
                         + "\" alt=\"" + escapeHtml(displayName) + "\" style=\"max-width:400px\"></p>");
                 if (hasDatabaseImage)

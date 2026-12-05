@@ -5,7 +5,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>My Profile - Brady and Harrison's Grocery</title>
+    <title>My Profile - LarpShop</title>
 </head>
 <body>
     <h1>My Profile</h1>

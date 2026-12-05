@@ -22,7 +22,7 @@ private String escapeHtml(Object value)
 <!DOCTYPE html>
 <html>
 <head>
-<title>Brady and Harrison's Grocery Order Processing</title>
+<title>LarpShop Order Processing</title>
 </head>
 <body>
 

@@ -18,9 +18,10 @@ private String escapeHtml(Object value)
 <!DOCTYPE html>
 <html>
 <head>
-<title>Brady and Harrison's Grocery</title>
+<title>LarpShop | Products</title>
 </head>
 <body>
+<%@ include file="header.jsp" %>
 
 <h1>Search for the products you want to buy:</h1>
 
@@ -35,9 +36,10 @@ if (name == null)
     name = "";
 
 NumberFormat currFormat = NumberFormat.getCurrencyInstance();
-String sql = name.trim().isEmpty()
-    ? "SELECT productId, productName, productPrice FROM product ORDER BY productName"
-    : "SELECT productId, productName, productPrice FROM product WHERE productName LIKE ? ORDER BY productName";
+String sql = "SELECT p.productId, p.productName, p.productPrice, p.believability, c.categoryName "
+    + "FROM product p LEFT JOIN category c ON c.categoryId = p.categoryId "
+    + (name.trim().isEmpty() ? "" : "WHERE p.productName LIKE ? ")
+    + "ORDER BY p.productName";
 
 try (Connection con = getConnection();
      PreparedStatement pstmt = con.prepareStatement(sql))
@@ -48,7 +50,7 @@ try (Connection con = getConnection();
     try (ResultSet rs = pstmt.executeQuery())
     {
         out.println("<table border=\"1\">");
-        out.println("<tr><th>Product</th><th>Price</th><th></th></tr>");
+        out.println("<tr><th>Product</th><th>Category</th><th>Believability</th><th>Price</th><th></th></tr>");
 
         while (rs.next())
         {
@@ -64,6 +66,9 @@ try (Connection con = getConnection();
             out.println("<tr>");
             out.println("<td><a href=\"" + escapeHtml(productUrl) + "\">"
                 + escapeHtml(productName) + "</a></td>");
+            out.println("<td>" + escapeHtml(rs.getString("categoryName")) + "</td>");
+            int believability = rs.getInt("believability");
+            out.println("<td>" + (rs.wasNull() ? "" : believability + "%") + "</td>");
             out.println("<td>" + currFormat.format(productPrice) + "</td>");
             out.println("<td><a href=\"" + escapeHtml(cartUrl) + "\">Add to Cart</a></td>");
             out.println("</tr>");

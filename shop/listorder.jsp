@@ -18,7 +18,7 @@ private String escapeHtml(Object value)
 <!DOCTYPE html>
 <html>
 <head>
-<title>Brady and Harrison's Grocery Order List</title>
+<title>LarpShop Order List</title>
 </head>
 <body>
 

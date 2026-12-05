@@ -1,6 +1,8 @@
-# brady-and-harrison-304
+# LarpShop
 
-COSC 304 Lab 10: Project Completion. Java/JSP web store on Tomcat with SQL Server.
+COSC 304 Lab 10: Project Completion (development stream). Java/JSP web store on Tomcat with SQL Server.
+
+LarpShop is a satirical luxury store selling "flex props": items that look expensive and high-status but are cheap, hollow, or non-functional inside. Every product has a **believability** rating (0–100%).
 
 Group members: TODO (names, student numbers, emails for the badge)
 
@@ -41,7 +43,16 @@ Do **not** run `docker compose down -v` unless you want to delete the database.
 TODO (if deployed)
 
 ## Login credentials
-TODO (customer and admin accounts for the TAs)
+| User ID | Password |
+|---|---|
+| arnold | 304Arnold! |
+| bobby | 304Bobby! |
+| candace | 304Candace! |
+| darren | 304Darren! |
+| beth | 304Beth! |
+
+## Product images
+Images live in `shop/img/` and are named `<category>_<item>.jpeg` (e.g. `larptech_phone.jpeg`). The file for each product is set in `ddl/SQLServer_orderdb.ddl` (search for `productImageURL`). A product without an image file shows a "photo coming soon" placeholder.
 
 ## Feature walkthrough
 TODO (list each feature, where to find it, and how to test it; matches developProjectFeatureMarking.docx)

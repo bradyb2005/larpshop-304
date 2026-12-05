@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Grocery Store Checkout</title>
+<title>LarpShop Checkout</title>
 </head>
 <body>
 

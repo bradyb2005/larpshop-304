@@ -7,10 +7,11 @@ String userName = (String) session.getAttribute("authenticatedUser");
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Brady and Harrison's Grocery Main Page</title>
+    <title>LarpShop | Look Rich. Spend Less.</title>
 </head>
 <body>
-<h1 align="center">Welcome to Brady and Harrison's Grocery</h1>
+<h1 align="center">Welcome to LarpShop</h1>
+<p align="center"><em>Luxury-grade flex props and decoy goods. Looks expensive. Isn't.</em></p>
 
 <h2 align="center"><a href="listprod.jsp">Begin Shopping</a></h2>
 <h2 align="center"><a href="listorder.jsp">List All Orders</a></h2>
