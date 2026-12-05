@@ -1,3 +1,12 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="shop/img/logos/larpshop-logo-dark.svg">
+    <img src="shop/img/logos/larpshop-logo.svg" alt="LarpShop: Luxury Decoys &amp; Flex Props" width="480">
+  </picture>
+</p>
+
+<p align="center"><em>Look rich. Spend less. Own nothing real.</em></p>
+
 # LarpShop
 
 COSC 304 Lab 10: Project Completion (development stream). Java/JSP web store on Tomcat with SQL Server.
@@ -38,6 +47,17 @@ Do **not** run `docker compose down -v` unless you want to delete the database.
 | `examples/` | Course examples (reference only) |
 | `docker-compose.yml`, `Dockerfile` | Tomcat + SQL Server environment |
 | `.devcontainer/` | Codespaces configuration |
+
+## Brand assets
+All logos are SVGs in `shop/img/logos/`, using the gold-foil gradient (`#9A7432` → `#EAD092` → `#8C6828`) with near-black `#141414`.
+
+| Asset | File | Use |
+|---|---|---|
+| <img src="shop/img/logos/larpshop-logo.svg" width="200" alt="Main logo"> | `larpshop-logo.svg` | Main logo with tagline (light backgrounds) |
+| <img src="shop/img/logos/larpshop-navbar.svg" width="160" alt="Navbar logo"> | `larpshop-navbar.svg` | Site header / navbar |
+| <img src="shop/img/logos/larpshop-navbar-black.svg" width="160" alt="Black wordmark"> | `larpshop-navbar-black.svg` | One-colour wordmark, light backgrounds |
+| <img src="shop/img/logos/larpshop-navbar-white.svg" width="160" alt="White wordmark"> | `larpshop-navbar-white.svg` | One-colour wordmark, dark backgrounds |
+| <img src="shop/img/favicon.svg" width="40" alt="Favicon"> | `../favicon.svg` | Browser tab icon |
 
 ## Website URL
 TODO (if deployed)
