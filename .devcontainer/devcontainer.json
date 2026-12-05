@@ -1,0 +1,25 @@
+{
+  "name": "COSC 304 Java Store",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  // Starts Tomcat + SQL Server from docker-compose.yml every time the codespace starts.
+  "postStartCommand": "docker compose up -d --build",
+  "forwardPorts": [80],
+  "portsAttributes": {
+    "80": { "label": "Tomcat (shop)", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    },
+    "vscode": {
+      "extensions": ["ms-azuretools.vscode-docker"]
+    }
+  }
+}
