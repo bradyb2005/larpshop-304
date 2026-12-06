@@ -13,7 +13,11 @@ COSC 304 Lab 10: Project Completion (development stream). Java/JSP web store on 
 
 LarpShop is a satirical luxury store selling "flex props": items that look expensive and high-status but are cheap, hollow, or non-functional inside. Every product has a **believability** rating (0–100%).
 
-Group members: TODO (names, student numbers, emails for the badge)
+## Group members
+| Name | Student number | Email |
+|---|---|---|
+| Brady Bracken | 40361743 | bradyryanbracken@gmail.com |
+| Harrison Kayihura | TODO | harrisonkayihura@gmail.com |
 
 ## Running the project
 
@@ -78,4 +82,6 @@ Images live in `shop/img/` and are named `<category>_<item>.jpeg` (e.g. `larptec
 TODO (list each feature, where to find it, and how to test it; matches developProjectFeatureMarking.docx)
 
 ## External sources / AI assistance
-TODO
+| Tool / source | How it was used |
+|---|---|
+| Google Gemini (Nano Banana 2.1) | Generated all product images (`shop/img/`) and all logos (`shop/img/logos/`, `shop/img/favicon.svg`). |
