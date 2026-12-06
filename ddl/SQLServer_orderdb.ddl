@@ -181,17 +181,18 @@ INSERT product(productName, categoryId, productPrice, believability, productDesc
 
 -- Category 4: LarpIQ (look like a tortured philosopher or tenured professor)
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChess Mid-Game "Grandmaster" Board', 4, 26.99, 91, 'Wooden chessboard with pieces glued permanently into move 34 of a famous 1972 match so guests think you paused a high-level game.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTome Hollowed-Out 800-Page Hegel Hardcover', 4, 18.99, 94, 'Cloth-bound German philosophy exterior; hollowed interior holds snacks, a phone charger, or your actual comic book.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTome "Purely Theoretical" Hollow Hardcover', 4, 18.99, 94, 'Heavy black cloth-bound hardcover of "Purely Theoretical" by Parker Leaf, complete with gold-foil spine. Nobody has ever read it, including the author. Hollowed interior holds snacks, a phone charger, or your actual comic book.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpSpecs Tortoiseshell Architect Frames', 4, 15.99, 88, 'Zero-prescription clear glass lenses with blue-tint anti-reflective coating for squinting thoughtfully at restaurant menus.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpDegree Framed Latin Diploma', 4, 24.99, 85, 'Gold-embossed calligraphy certificate from the University of Prestige whose Latin text translates directly to "I Paid Twenty-Five Dollars For This Frame."');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpDegree Collegium Simulacri Framed Doctorate', 4, 24.99, 85, 'Mahogany-framed, gold-sealed Doctor Philosophiae in Rebus Inanibus from the prestigious Collegium Simulacri, certifying a Doctorate in Pointless Things with a concentration in Simulated Depth. Conferred without research, defense, or review. Write your own name on the line.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPen Dried-Ink Vintage Brass Fountain Pen', 4, 13.99, 93, 'Heavyweight engraved nib that looks distinguished clipped to a notebook; internal ink sac has been petrified since 1998.');
 
 -- Category 5: LarpHome (stage a luxury penthouse inside a 400 sq. ft. dorm)
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChair Cardboard Eamz-Style Cutout', 5, 44.99, 91, 'Full-scale angled photo standee engineered specifically to sit in the background corner of your Zoom calls.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChair Cardboard Mid-Century Lounge Chair', 5, 44.99, 91, 'Full-size mid-century-style lounge chair, tufted cushions and all, built entirely from corrugated cardboard. Engineered to sit in the background corner of your Zoom calls. Do not sit in it.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpCellar Empty Bottle Trio', 5, 27.99, 94, 'Three rinsed glass bottles with misspelled luxury labels ("Don Perinyon" and "Shateau Lafeet") ready to display on top of your mini-fridge. Not affiliated with, endorsed by, or legally anywhere near any real champagne or vineyard.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpMarble Peel-and-Stick Countertop Sheet', 5, 14.99, 87, 'Adhesive Carrara marble vinyl to turn a scarred dorm desk into an upscale flat-lay photo backdrop in 30 seconds.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpDecanter Crystal Carafe (Grape Juice)', 5, 23.99, 92, 'Heavy cut-glass decanter pre-filled with $3 Concord grape juice that looks like a $400 1982 vintage.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('Literally a Green Screen', 5, 100.00, 100, 'Make your own larp with this revolutionary LarpShop approved technology.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPlant Never-Dies Faux Rubber Plant', 5, 29.99, 90, 'Glossy plastic rubber plant in a matte stone-look pot. Needs zero water, zero sunlight, and zero commitment. Arrives pre-dusted so it looks like you have been keeping it alive for years.');
 
 -- Product images: files in shop/img/ named <category>_<item>.jpeg
 UPDATE product SET productImageURL = 'img/larptech_phone.jpeg' WHERE productId = 1;
@@ -210,15 +211,16 @@ UPDATE product SET productImageURL = 'img/larpfashion_belt.jpeg' WHERE productId
 UPDATE product SET productImageURL = 'img/larpfashion_shades.jpeg' WHERE productId = 14;
 UPDATE product SET productImageURL = 'img/larpfashion_tote.jpeg' WHERE productId = 15;
 UPDATE product SET productImageURL = 'img/larpiq_chess.jpeg' WHERE productId = 16;
-UPDATE product SET productImageURL = 'img/larpiq_tome.jpeg' WHERE productId = 17;
-UPDATE product SET productImageURL = 'img/larpiq_specs.jpeg' WHERE productId = 18;
-UPDATE product SET productImageURL = 'img/larpiq_diploma.jpeg' WHERE productId = 19;
+UPDATE product SET productImageURL = 'img/larpiq_book.jpeg' WHERE productId = 17;
+UPDATE product SET productImageURL = 'img/larpiq_glasses.jpeg' WHERE productId = 18;
+UPDATE product SET productImageURL = 'img/larpiq_degree.jpeg' WHERE productId = 19;
 UPDATE product SET productImageURL = 'img/larpiq_pen.jpeg' WHERE productId = 20;
 UPDATE product SET productImageURL = 'img/larphome_chair.jpeg' WHERE productId = 21;
 UPDATE product SET productImageURL = 'img/larphome_bottles.jpeg' WHERE productId = 22;
 UPDATE product SET productImageURL = 'img/larphome_marble.jpeg' WHERE productId = 23;
 UPDATE product SET productImageURL = 'img/larphome_decanter.jpeg' WHERE productId = 24;
 UPDATE product SET productImageURL = 'img/larphome_greenscreen.jpeg' WHERE productId = 25;
+UPDATE product SET productImageURL = 'img/larphome_plant.jpeg' WHERE productId = 26;
 
 INSERT INTO warehouse(warehouseName) VALUES ('LarpShop Decoy Vault');
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (1, 1, 12, 19.99);
@@ -246,6 +248,7 @@ INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (22
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (23, 1, 25, 14.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (24, 1, 6, 23.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (25, 1, 1, 100.00);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (26, 1, 7, 29.99);
 
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Arnold', 'Anderson', 'a.anderson@gmail.com', '204-111-2222', '103 AnyWhere Street', 'Winnipeg', 'MB', 'R3X 45T', 'Canada', 'arnold' , '304Arnold!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Bobby', 'Brown', 'bobby.brown@hotmail.ca', '572-342-8911', '222 Bush Avenue', 'Boston', 'MA', '22222', 'United States', 'bobby' , '304Bobby!');
