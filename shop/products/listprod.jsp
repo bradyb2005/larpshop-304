@@ -58,6 +58,7 @@ StringBuilder cards = new StringBuilder();
 int count = 0;
 String error = null;
 List<String[]> categories = new ArrayList<>();
+int totalProducts = 0, avgBelieve = 0;   // for the page banner
 try (Connection con = getConnection())
 {
     try (PreparedStatement ps = con.prepareStatement(sql))
@@ -80,6 +81,11 @@ try (Connection con = getConnection())
         {
             while (rs.next())
                 categories.add(new String[] { String.valueOf(rs.getInt(1)), rs.getString(2) });
+        }
+        try (Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery("SELECT COUNT(*), COALESCE(AVG(believability), 0) FROM product"))
+        {
+            if (rs.next()) { totalProducts = rs.getInt(1); avgBelieve = rs.getInt(2); }
         }
     }
 }
@@ -120,7 +126,17 @@ if (partial)
 </head>
 <body>
 <%@ include file="/WEB-INF/includes/header.jspf" %>
-<h1>Shop flex props</h1>
+<section class="page-banner">
+  <div class="eyebrow">The Collection</div>
+  <h1>Shop <span>flex props</span></h1>
+  <p>Luxury decoys that look the part. Every prop is rated for how believable it is, so you know exactly how hard it will flex.</p>
+  <div class="banner-stats">
+    <div><strong><%= totalProducts %></strong><small>Props</small></div>
+    <div><strong><%= categories.size() %></strong><small>Categories</small></div>
+    <div><strong><%= avgBelieve %>%</strong><small>Avg. believability</small></div>
+    <div><strong>0%</strong><small>Actually real</small></div>
+  </div>
+</section>
 <div class="shop-layout">
   <aside class="filters panel">
     <form id="filter-form" method="get" action="products/listprod.jsp">
