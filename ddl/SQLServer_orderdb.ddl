@@ -7,6 +7,7 @@ go
 USE orders;
 go
 
+DROP TABLE IF EXISTS cartitem;
 DROP TABLE IF EXISTS review;
 DROP TABLE IF EXISTS shipment;
 DROP TABLE IF EXISTS productinventory;
@@ -33,6 +34,7 @@ CREATE TABLE customer (
     country             VARCHAR(40),
     userid              VARCHAR(20),
     password            VARCHAR(30),
+    isAdmin             BIT NOT NULL DEFAULT 0,
     PRIMARY KEY (customerId)
 );
 
@@ -116,9 +118,12 @@ CREATE TABLE shipment (
     shipmentDate        DATETIME,   
     shipmentDesc        VARCHAR(100),   
     warehouseId         INT, 
+    orderId             INT NULL,
     PRIMARY KEY (shipmentId),
     FOREIGN KEY (warehouseId) REFERENCES warehouse(warehouseId)
-        ON UPDATE CASCADE ON DELETE NO ACTION
+        ON UPDATE CASCADE ON DELETE NO ACTION,
+    FOREIGN KEY (orderId) REFERENCES ordersummary(orderId)
+        ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
 CREATE TABLE productinventory ( 
@@ -141,6 +146,21 @@ CREATE TABLE review (
     productId           INT,
     reviewComment       VARCHAR(1000),          
     PRIMARY KEY (reviewId),
+    CONSTRAINT UQ_review_customer_product UNIQUE (customerId, productId),
+    CHECK (reviewRating BETWEEN 1 AND 5),
+    FOREIGN KEY (customerId) REFERENCES customer(customerId)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    FOREIGN KEY (productId) REFERENCES product(productId)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+-- Saved shopping cart: keeps a logged-in customer's cart between sessions.
+CREATE TABLE cartitem (
+    customerId          INT,
+    productId           INT,
+    quantity            INT CHECK (quantity > 0),
+    addedDate           DATETIME DEFAULT GETDATE(),
+    PRIMARY KEY (customerId, productId),
     FOREIGN KEY (customerId) REFERENCES customer(customerId)
         ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (productId) REFERENCES product(productId)
@@ -223,6 +243,7 @@ UPDATE product SET productImageURL = 'img/larphome_greenscreen.jpeg' WHERE produ
 UPDATE product SET productImageURL = 'img/larphome_plant.jpeg' WHERE productId = 26;
 
 INSERT INTO warehouse(warehouseName) VALUES ('LarpShop Decoy Vault');
+INSERT INTO warehouse(warehouseName) VALUES ('Overflow Storage Unit');
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (1, 1, 12, 19.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (2, 1, 8, 24.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (3, 1, 4, 49.99);
@@ -249,12 +270,18 @@ INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (23
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (24, 1, 6, 23.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (25, 1, 1, 100.00);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (26, 1, 7, 29.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (1, 2, 20, 19.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (7, 2, 30, 14.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (11, 2, 10, 19.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (25, 2, 2, 100.00);
 
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Arnold', 'Anderson', 'a.anderson@gmail.com', '204-111-2222', '103 AnyWhere Street', 'Winnipeg', 'MB', 'R3X 45T', 'Canada', 'arnold' , '304Arnold!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Bobby', 'Brown', 'bobby.brown@hotmail.ca', '572-342-8911', '222 Bush Avenue', 'Boston', 'MA', '22222', 'United States', 'bobby' , '304Bobby!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Candace', 'Cole', 'cole@charity.org', '333-444-5555', '333 Central Crescent', 'Chicago', 'IL', '33333', 'United States', 'candace' , '304Candace!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Darren', 'Doe', 'oe@doe.com', '250-807-2222', '444 Dover Lane', 'Kelowna', 'BC', 'V1V 2X9', 'Canada', 'darren' , '304Darren!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Elizabeth', 'Elliott', 'engel@uiowa.edu', '555-666-7777', '555 Everwood Street', 'Iowa City', 'IA', '52241', 'United States', 'beth' , '304Beth!');
+-- Administrator account (customerId 6): only isAdmin = 1 users can open the admin pages.
+INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password, isAdmin) VALUES ('Larp', 'Admin', 'admin@larpshop.example', '250-555-0100', '1 Decoy Drive', 'Kelowna', 'BC', 'V1V 1V7', 'Canada', 'admin', '304Admin!', 1);
 
 -- Order 1 can be shipped: enough inventory for every item
 DECLARE @orderId int
@@ -291,6 +318,31 @@ INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (4, '2026-1
 SELECT @orderId = @@IDENTITY
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 21, 1, 44.99)
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 23, 3, 14.99);
+
+-- More recent orders so the admin sales charts have a trend to show
+INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (1, '2026-11-10 11:02:00', 54.97)
+SELECT @orderId = @@IDENTITY
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 14, 1, 16.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 15, 2, 18.99);
+
+INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (3, '2026-11-18 16:40:00', 81.96)
+SELECT @orderId = @@IDENTITY
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 5, 1, 39.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 20, 1, 13.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 18, 1, 15.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 9, 1, 11.99);
+
+INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (5, '2026-11-27 20:15:00', 102.96)
+SELECT @orderId = @@IDENTITY
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 2, 1, 24.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 26, 1, 29.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 4, 1, 34.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 8, 1, 12.99);
+
+INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (4, '2026-12-01 09:30:00', 64.97)
+SELECT @orderId = @@IDENTITY
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 7, 2, 14.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 12, 1, 34.99);
 
 -- Sample reviews
 INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2026-10-20 12:00:00', 1, 7, 'Dropped it on the bar, everyone went quiet. Got declined. Still 5 stars, very authentic.');
