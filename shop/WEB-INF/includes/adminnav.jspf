@@ -1,0 +1,9 @@
+<%-- Admin sub-navigation. Set String adminPage before including. --%>
+<nav class="admin-nav">
+<% String[][] adminLinks = { {"index", "admin/index.jsp", "Dashboard"}, {"orders", "admin/listorder.jsp", "Orders & Shipping"},
+       {"products", "admin/products.jsp", "Products"}, {"inventory", "admin/inventory.jsp", "Inventory"},
+       {"loaddata", "admin/loaddata.jsp", "Reset Database"} };
+   for (String[] al : adminLinks) { %>
+  <a href="<%= al[1] %>" class="<%= al[0].equals(adminPage) ? "active" : "" %>"><%= al[2] %></a>
+<% } %>
+</nav>
