@@ -1,0 +1,35 @@
+<%-- Site header. Static-included after <body>; the page must include common.jspf first. --%>
+<%-- (header.jspf)  Links are relative to <base href> set in head.jspf. --%>
+<%
+String hdrUser = (String) session.getAttribute("authenticatedUser");
+boolean hdrAdmin = sessionIsAdmin(session);
+int hdrCartCount = cartCount(session);
+%>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="index.jsp"><img src="img/logos/larpshop-navbar-white.svg" alt="LarpShop home"></a>
+    <form class="header-search" action="products/listprod.jsp" method="get" role="search">
+      <input type="search" name="q" id="header-q" placeholder="Search flex props&hellip;" autocomplete="off" aria-label="Search products">
+      <div id="suggest-box" class="suggest" role="listbox" hidden></div>
+    </form>
+    <button class="nav-toggle" type="button" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button>
+    <nav class="main-nav">
+      <a href="products/listprod.jsp">Shop</a>
+      <% if (hdrUser == null) { %>
+        <a href="account/login.jsp">Log In</a>
+        <a href="account/register.jsp">Register</a>
+      <% } else { %>
+        <a href="account/customer.jsp">My Account</a>
+        <a href="account/profile.jsp">My Orders</a>
+        <% if (hdrAdmin) { %><a href="admin/index.jsp" class="nav-admin">Admin</a><% } %>
+        <a href="account/logout.jsp">Log Out</a>
+      <% } %>
+      <a href="cart/showcart.jsp" class="cart-link">Cart <span id="cart-count" class="badge"><%= hdrCartCount %></span></a>
+    </nav>
+  </div>
+  <% if (hdrUser != null) { %>
+  <div class="signed-in wrap">Signed in as <strong><%= escapeHtml(hdrUser) %></strong><%= hdrAdmin ? " &middot; Administrator" : "" %></div>
+  <% } %>
+</header>
+<main class="wrap">
+<%= takeFlash(session) %>

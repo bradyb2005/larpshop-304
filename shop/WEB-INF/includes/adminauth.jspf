@@ -1,0 +1,21 @@
+<%
+// Include BEFORE any HTML output on administrator pages. Requires a logged-in user with isAdmin = 1.
+if (session.getAttribute("authenticatedUser") == null)
+{
+    if ("GET".equalsIgnoreCase(request.getMethod()))
+    {
+        String adminReturn = request.getRequestURI();
+        if (request.getQueryString() != null)
+            adminReturn += "?" + request.getQueryString();
+        session.setAttribute("returnTo", adminReturn);
+    }
+    session.setAttribute("loginMessage", "Please log in with an administrator account.");
+    response.sendRedirect(request.getContextPath() + "/account/login.jsp");
+    return;
+}
+if (!Boolean.TRUE.equals(session.getAttribute("isAdmin")))
+{
+    response.sendError(403, "Administrator access required.");
+    return;
+}
+%>

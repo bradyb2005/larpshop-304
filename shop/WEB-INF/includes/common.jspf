@@ -1,0 +1,484 @@
+<%-- Shared helpers for every LarpShop page: DB connection, HTML escaping,
+     money formatting, session cart (saved to the database for logged-in users),
+     product cards and recommendations. Include once, near the top of a page. --%>
+<%@ page import="java.sql.*,java.util.*,java.math.BigDecimal,java.math.RoundingMode,java.text.NumberFormat" %>
+<%@ include file="jdbc.jspf" %>
+<%@ include file="escape.jspf" %>
+<%!
+// ---------- formatting ----------
+private String money(BigDecimal value)
+{
+    if (value == null)
+        return "";
+    return NumberFormat.getCurrencyInstance(Locale.CANADA).format(value);
+}
+
+private String money(double value)
+{
+    return NumberFormat.getCurrencyInstance(Locale.CANADA).format(value);
+}
+
+private String jsonString(String value)
+{
+    if (value == null)
+        return "null";
+    StringBuilder sb = new StringBuilder("\"");
+    for (char ch : value.toCharArray())
+    {
+        switch (ch)
+        {
+            case '"': sb.append("\\\""); break;
+            case '\\': sb.append("\\\\"); break;
+            case '\n': sb.append("\\n"); break;
+            case '\r': sb.append("\\r"); break;
+            case '\t': sb.append("\\t"); break;
+            case '<': sb.append("\\u003c"); break;
+            default:
+                if (ch < 0x20)
+                    sb.append(String.format("\\u%04x", (int) ch));
+                else
+                    sb.append(ch);
+        }
+    }
+    return sb.append('"').toString();
+}
+
+private String urlEncode(String value)
+{
+    return java.net.URLEncoder.encode(value == null ? "" : value, java.nio.charset.StandardCharsets.UTF_8);
+}
+
+/** Five stars, filled to the nearest whole star. Uses HTML entities so file encoding never matters. */
+private String stars(double rating)
+{
+    int full = (int) Math.round(rating);
+    StringBuilder sb = new StringBuilder("<span class=\"stars\" aria-label=\"")
+        .append(String.format(Locale.CANADA, "%.1f", rating)).append(" out of 5 stars\">");
+    for (int i = 1; i <= 5; i++)
+        sb.append(i <= full ? "&#9733;" : "&#9734;");
+    return sb.append("</span>").toString();
+}
+
+// ---------- request parsing ----------
+private String param(jakarta.servlet.http.HttpServletRequest req, String name)
+{
+    String v = req.getParameter(name);
+    return v == null ? "" : v.trim();
+}
+
+private Integer parseIntOrNull(String text)
+{
+    try { return Integer.valueOf(text == null ? "" : text.trim()); }
+    catch (NumberFormatException ex) { return null; }
+}
+
+private BigDecimal parseMoneyOrNull(String text)
+{
+    try
+    {
+        BigDecimal v = new BigDecimal(text == null ? "" : text.trim());
+        return v.setScale(2, RoundingMode.HALF_UP);
+    }
+    catch (NumberFormatException | ArithmeticException ex) { return null; }
+}
+
+/** Redirect to a path inside the web app, e.g. redirect(request, response, "account/login.jsp"). */
+private void redirect(jakarta.servlet.http.HttpServletRequest req, jakarta.servlet.http.HttpServletResponse resp, String path)
+    throws java.io.IOException
+{
+    resp.sendRedirect(req.getContextPath() + "/" + path);
+}
+
+// ---------- session state ----------
+private Integer sessionCustomerId(jakarta.servlet.http.HttpSession s)
+{
+    Object o = s.getAttribute("customerId");
+    return (o instanceof Integer) ? (Integer) o : null;
+}
+
+private boolean sessionIsAdmin(jakarta.servlet.http.HttpSession s)
+{
+    return Boolean.TRUE.equals(s.getAttribute("isAdmin"));
+}
+
+/** One-time message shown on the next page that calls takeFlash. */
+private void flash(jakarta.servlet.http.HttpSession s, String type, String message)
+{
+    s.setAttribute("flashType", type);
+    s.setAttribute("flashMessage", message);
+}
+
+private String takeFlash(jakarta.servlet.http.HttpSession s)
+{
+    String msg = (String) s.getAttribute("flashMessage");
+    String type = (String) s.getAttribute("flashType");
+    s.removeAttribute("flashMessage");
+    s.removeAttribute("flashType");
+    if (msg == null)
+        return "";
+    return "<div class=\"flash flash-" + escapeHtml(type == null ? "info" : type) + "\">" + escapeHtml(msg) + "</div>";
+}
+
+// ---------- shopping cart ----------
+// Cart format (kept from Lab 7): productId -> [productId, productName, price (String), quantity (Integer)]
+@SuppressWarnings("unchecked")
+private HashMap<String, ArrayList<Object>> getCart(jakarta.servlet.http.HttpSession s)
+{
+    HashMap<String, ArrayList<Object>> cart = (HashMap<String, ArrayList<Object>>) s.getAttribute("productList");
+    if (cart == null)
+    {
+        cart = new LinkedHashMap<>();
+        s.setAttribute("productList", cart);
+    }
+    return cart;
+}
+
+private int cartCount(jakarta.servlet.http.HttpSession s)
+{
+    int count = 0;
+    for (ArrayList<Object> item : getCart(s).values())
+        count += (Integer) item.get(3);
+    return count;
+}
+
+private BigDecimal cartTotal(jakarta.servlet.http.HttpSession s)
+{
+    BigDecimal total = BigDecimal.ZERO;
+    for (ArrayList<Object> item : getCart(s).values())
+        total = total.add(new BigDecimal(item.get(2).toString()).multiply(BigDecimal.valueOf((Integer) item.get(3))));
+    return total;
+}
+
+/** Overwrite the customer's saved cart in the database with the session cart. */
+private void saveCart(Connection con, jakarta.servlet.http.HttpSession s) throws SQLException
+{
+    Integer customerId = sessionCustomerId(s);
+    if (customerId == null)
+        return;
+    boolean oldAutoCommit = con.getAutoCommit();
+    con.setAutoCommit(false);
+    try
+    {
+        try (PreparedStatement del = con.prepareStatement("DELETE FROM cartitem WHERE customerId = ?"))
+        {
+            del.setInt(1, customerId);
+            del.executeUpdate();
+        }
+        try (PreparedStatement ins = con.prepareStatement(
+                 "INSERT INTO cartitem (customerId, productId, quantity) VALUES (?, ?, ?)"))
+        {
+            for (ArrayList<Object> item : getCart(s).values())
+            {
+                ins.setInt(1, customerId);
+                ins.setInt(2, Integer.parseInt(item.get(0).toString()));
+                ins.setInt(3, (Integer) item.get(3));
+                ins.addBatch();
+            }
+            ins.executeBatch();
+        }
+        con.commit();
+    }
+    catch (SQLException ex)
+    {
+        con.rollback();
+        throw ex;
+    }
+    finally
+    {
+        con.setAutoCommit(oldAutoCommit);
+    }
+}
+
+/** Save the cart if a customer is logged in. Errors are logged, never shown: the session cart still works. */
+private void saveCartQuietly(jakarta.servlet.http.HttpSession s)
+{
+    if (sessionCustomerId(s) == null)
+        return;
+    try (Connection con = getConnection())
+    {
+        saveCart(con, s);
+    }
+    catch (SQLException ex)
+    {
+        log("Unable to save cart", ex);
+    }
+}
+
+/** On login: merge the saved database cart into the session cart (larger quantity wins), then save. */
+private void mergeSavedCart(Connection con, jakarta.servlet.http.HttpSession s) throws SQLException
+{
+    Integer customerId = sessionCustomerId(s);
+    if (customerId == null)
+        return;
+    HashMap<String, ArrayList<Object>> cart = getCart(s);
+    String sql = "SELECT ci.productId, ci.quantity, p.productName, p.productPrice "
+        + "FROM cartitem ci JOIN product p ON p.productId = ci.productId WHERE ci.customerId = ?";
+    try (PreparedStatement ps = con.prepareStatement(sql))
+    {
+        ps.setInt(1, customerId);
+        try (ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+            {
+                String id = String.valueOf(rs.getInt("productId"));
+                int qty = rs.getInt("quantity");
+                ArrayList<Object> item = cart.get(id);
+                if (item == null)
+                {
+                    item = new ArrayList<>();
+                    item.add(id);
+                    item.add(rs.getString("productName"));
+                    item.add(rs.getBigDecimal("productPrice").toPlainString());
+                    item.add(qty);
+                    cart.put(id, item);
+                }
+                else if (qty > (Integer) item.get(3))
+                {
+                    item.set(3, qty);
+                }
+            }
+        }
+    }
+    saveCart(con, s);
+}
+
+// ---------- products ----------
+/** Columns + joins shared by product listings; read them back with renderProductCard. */
+private static final String PRODUCT_COLUMNS =
+    "p.productId, p.productName, p.productPrice, p.believability, p.productImageURL, p.categoryId, "
+  + "c.categoryName, r.avgRating, COALESCE(r.reviewCount, 0) AS reviewCount, "
+  + "COALESCE(s.sold, 0) AS sold, COALESCE(inv.stock, 0) AS stock ";
+
+private static final String PRODUCT_JOINS =
+    "FROM product p "
+  + "LEFT JOIN category c ON c.categoryId = p.categoryId "
+  + "LEFT JOIN (SELECT productId, AVG(CAST(reviewRating AS FLOAT)) AS avgRating, COUNT(*) AS reviewCount "
+  + "           FROM review GROUP BY productId) r ON r.productId = p.productId "
+  + "LEFT JOIN (SELECT productId, SUM(quantity) AS sold FROM orderproduct GROUP BY productId) s ON s.productId = p.productId "
+  + "LEFT JOIN (SELECT productId, SUM(quantity) AS stock FROM productinventory GROUP BY productId) inv ON inv.productId = p.productId ";
+
+/** Returns the image path if the file exists in the web app, otherwise null. */
+private String existingImage(String imageUrl)
+{
+    if (imageUrl == null || imageUrl.isBlank())
+        return null;
+    String path = getServletContext().getRealPath("/" + imageUrl);
+    return (path != null && new java.io.File(path).isFile()) ? imageUrl : null;
+}
+
+/** Small version from img/thumbs/ for product cards, falling back to the full image. */
+private String thumbnailImage(String imageUrl)
+{
+    String full = existingImage(imageUrl);
+    if (full == null || !full.startsWith("img/"))
+        return full;
+    String thumb = existingImage("img/thumbs/" + full.substring(4));
+    return thumb != null ? thumb : full;
+}
+
+private String stockLabel(int stock)
+{
+    if (stock <= 0)
+        return "<span class=\"stock stock-out\">Backorder</span>";
+    if (stock <= 3)
+        return "<span class=\"stock stock-low\">Only " + stock + " left</span>";
+    return "<span class=\"stock stock-in\">In stock</span>";
+}
+
+private String believabilityBar(int believability)
+{
+    return "<div class=\"believe\" title=\"Believability: how convincing it looks\">"
+        + "<div class=\"believe-bar\"><span style=\"width:" + believability + "%\"></span></div>"
+        + "<small>" + believability + "% believable</small></div>";
+}
+
+private String renderProductCard(ResultSet rs) throws SQLException
+{
+    int id = rs.getInt("productId");
+    String name = rs.getString("productName");
+    String category = rs.getString("categoryName");
+    BigDecimal price = rs.getBigDecimal("productPrice");
+    int believability = rs.getInt("believability");
+    boolean hasBelievability = !rs.wasNull();
+    double avg = rs.getDouble("avgRating");
+    boolean hasRating = !rs.wasNull();
+    int reviewCount = rs.getInt("reviewCount");
+    int stock = rs.getInt("stock");
+    String image = thumbnailImage(rs.getString("productImageURL"));
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("<article class=\"card\">");
+    sb.append("<a class=\"card-img\" href=\"products/product.jsp?id=").append(id).append("\">");
+    if (image != null)
+        sb.append("<img loading=\"lazy\" src=\"").append(escapeHtml(image)).append("\" alt=\"").append(escapeHtml(name)).append("\">");
+    else
+        sb.append("<span class=\"no-img\">Photo coming soon</span>");
+    sb.append("</a><div class=\"card-body\">");
+    if (category != null)
+        sb.append("<div class=\"card-cat\">").append(escapeHtml(category)).append("</div>");
+    sb.append("<a class=\"card-title\" href=\"products/product.jsp?id=").append(id).append("\">").append(escapeHtml(name)).append("</a>");
+    sb.append("<div class=\"rating\">");
+    if (hasRating)
+        sb.append(stars(avg)).append(" <small>(").append(reviewCount).append(")</small>");
+    else
+        sb.append("<small class=\"muted\">No reviews yet</small>");
+    sb.append("</div>");
+    if (hasBelievability)
+        sb.append(believabilityBar(believability));
+    sb.append("<div class=\"card-foot\"><span class=\"price\">").append(money(price)).append("</span>")
+      .append(stockLabel(stock)).append("</div>");
+    sb.append("<form class=\"add-form\" method=\"post\" action=\"cart/addcart.jsp\">")
+      .append("<input type=\"hidden\" name=\"id\" value=\"").append(id).append("\">")
+      .append("<button type=\"submit\" class=\"btn btn-gold btn-block\">Add to Cart</button></form>");
+    sb.append("</div></article>");
+    return sb.toString();
+}
+
+/**
+ * Personalized recommendations. Category affinity is built from the customer's
+ * purchases (x2), saved cart and review ratings; products already bought or in
+ * the cart are excluded. Ties (and new customers) fall back to rating then sales.
+ * Returns card HTML, or "" when there is nothing to recommend.
+ */
+private String recommendationsFor(Connection con, Integer customerId, int limit) throws SQLException
+{
+    StringBuilder sb = new StringBuilder();
+    String sql;
+    if (customerId != null)
+    {
+        sql = "WITH affinity AS ("
+            + " SELECT categoryId, SUM(w) AS score FROM ("
+            + "   SELECT p.categoryId, op.quantity * 2 AS w FROM orderproduct op"
+            + "     JOIN ordersummary os ON os.orderId = op.orderId JOIN product p ON p.productId = op.productId"
+            + "     WHERE os.customerId = ?"
+            + "   UNION ALL SELECT p.categoryId, ci.quantity FROM cartitem ci JOIN product p ON p.productId = ci.productId"
+            + "     WHERE ci.customerId = ?"
+            + "   UNION ALL SELECT p.categoryId, rv.reviewRating - 3 FROM review rv JOIN product p ON p.productId = rv.productId"
+            + "     WHERE rv.customerId = ?"
+            + " ) x GROUP BY categoryId) "
+            + "SELECT TOP (?) " + PRODUCT_COLUMNS + ", COALESCE(a.score, 0) AS affinity "
+            + PRODUCT_JOINS + "LEFT JOIN affinity a ON a.categoryId = p.categoryId "
+            + "WHERE p.productId NOT IN (SELECT op.productId FROM orderproduct op JOIN ordersummary os ON os.orderId = op.orderId WHERE os.customerId = ?) "
+            + "AND p.productId NOT IN (SELECT productId FROM cartitem WHERE customerId = ?) "
+            + "ORDER BY affinity DESC, COALESCE(r.avgRating, 0) DESC, sold DESC, p.productId";
+    }
+    else
+    {
+        sql = "SELECT TOP (?) " + PRODUCT_COLUMNS + PRODUCT_JOINS
+            + "ORDER BY sold DESC, COALESCE(r.avgRating, 0) DESC, p.productId";
+    }
+    try (PreparedStatement ps = con.prepareStatement(sql))
+    {
+        if (customerId != null)
+        {
+            ps.setInt(1, customerId);
+            ps.setInt(2, customerId);
+            ps.setInt(3, customerId);
+            ps.setInt(4, limit);
+            ps.setInt(5, customerId);
+            ps.setInt(6, customerId);
+        }
+        else
+        {
+            ps.setInt(1, limit);
+        }
+        try (ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+                sb.append(renderProductCard(rs));
+        }
+    }
+    return sb.toString();
+}
+
+/** "Customers who bought this also bought", topped up with same-category products. */
+private String alsoBought(Connection con, int productId, int limit) throws SQLException
+{
+    String sql = "SELECT TOP (?) " + PRODUCT_COLUMNS + ", COALESCE(co.together, 0) AS together "
+        + PRODUCT_JOINS
+        + "LEFT JOIN (SELECT op2.productId, SUM(op2.quantity) AS together FROM orderproduct op1 "
+        + "  JOIN orderproduct op2 ON op2.orderId = op1.orderId AND op2.productId <> op1.productId "
+        + "  WHERE op1.productId = ? GROUP BY op2.productId) co ON co.productId = p.productId "
+        + "WHERE p.productId <> ? AND (co.together IS NOT NULL "
+        + "  OR p.categoryId = (SELECT categoryId FROM product WHERE productId = ?)) "
+        + "ORDER BY together DESC, COALESCE(r.avgRating, 0) DESC, sold DESC, p.productId";
+    StringBuilder sb = new StringBuilder();
+    try (PreparedStatement ps = con.prepareStatement(sql))
+    {
+        ps.setInt(1, limit);
+        ps.setInt(2, productId);
+        ps.setInt(3, productId);
+        ps.setInt(4, productId);
+        try (ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+                sb.append(renderProductCard(rs));
+        }
+    }
+    return sb.toString();
+}
+
+// ---------- customer form validation (registration + account editing) ----------
+private static final String[][] CUSTOMER_FIELDS = {
+    // name, label, max length, required
+    {"firstName", "First name", "40", "y"},
+    {"lastName", "Last name", "40", "y"},
+    {"email", "Email", "50", "y"},
+    {"phonenum", "Phone", "20", "n"},
+    {"address", "Street address", "50", "y"},
+    {"city", "City", "40", "y"},
+    {"state", "Province/State", "20", "y"},
+    {"postalCode", "Postal/ZIP code", "20", "y"},
+    {"country", "Country", "40", "y"}
+};
+
+private Map<String, String> readCustomerForm(jakarta.servlet.http.HttpServletRequest req)
+{
+    Map<String, String> form = new LinkedHashMap<>();
+    for (String[] f : CUSTOMER_FIELDS)
+        form.put(f[0], param(req, f[0]));
+    return form;
+}
+
+private List<String> validateCustomerForm(Map<String, String> form)
+{
+    List<String> errors = new ArrayList<>();
+    for (String[] f : CUSTOMER_FIELDS)
+    {
+        String v = form.get(f[0]);
+        if ("y".equals(f[3]) && v.isEmpty())
+            errors.add(f[1] + " is required.");
+        else if (v.length() > Integer.parseInt(f[2]))
+            errors.add(f[1] + " must be at most " + f[2] + " characters.");
+    }
+    String email = form.get("email");
+    if (!email.isEmpty() && !email.matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
+        errors.add("Enter a valid email address.");
+    String phone = form.get("phonenum");
+    if (!phone.isEmpty() && !phone.matches("^[0-9+() .-]{7,20}$"))
+        errors.add("Phone may contain only digits, spaces and + ( ) . -");
+    return errors;
+}
+
+/** Returns an error message, or null if the password is acceptable. */
+private String passwordProblem(String password, String confirm)
+{
+    if (password == null || password.length() < 8 || password.length() > 30)
+        return "Password must be 8 to 30 characters.";
+    if (!password.matches(".*[A-Za-z].*") || !password.matches(".*[0-9].*"))
+        return "Password must contain at least one letter and one number.";
+    if (!password.equals(confirm))
+        return "Passwords do not match.";
+    return null;
+}
+
+private String errorList(List<String> errors)
+{
+    if (errors == null || errors.isEmpty())
+        return "";
+    StringBuilder sb = new StringBuilder("<div class=\"flash flash-error\"><ul>");
+    for (String e : errors)
+        sb.append("<li>").append(escapeHtml(e)).append("</li>");
+    return sb.append("</ul></div>").toString();
+}
+%>

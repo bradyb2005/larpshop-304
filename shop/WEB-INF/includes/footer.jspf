@@ -1,0 +1,10 @@
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <img src="img/logos/larpshop-navbar-white.svg" alt="LarpShop" height="22">
+    <p>Look rich. Spend less. Own nothing real. &middot; COSC 304 Group 63</p>
+    <p><a href="products/listprod.jsp">Shop</a> &middot; <a href="cart/showcart.jsp">Cart</a> &middot; <a href="account/customer.jsp">Account</a></p>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/shop.js"></script>
