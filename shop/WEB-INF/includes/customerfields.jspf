@@ -1,0 +1,12 @@
+<%-- Customer detail inputs shared by register.jsp and editaccount.jsp. Needs Map<String,String> form. --%>
+<div class="form-grid">
+<% for (String[] cf : CUSTOMER_FIELDS) {
+     String cfType = "email".equals(cf[0]) ? "email" : ("phonenum".equals(cf[0]) ? "tel" : "text");
+     boolean cfFull = "address".equals(cf[0]) || "email".equals(cf[0]); %>
+  <div class="field<%= cfFull ? " full" : "" %>">
+    <label for="<%= cf[0] %>"><%= cf[1] %><%= "y".equals(cf[3]) ? "" : " <small>(optional)</small>" %></label>
+    <input type="<%= cfType %>" id="<%= cf[0] %>" name="<%= cf[0] %>" maxlength="<%= cf[2] %>"
+           value="<%= escapeHtml(form.get(cf[0])) %>" <%= "y".equals(cf[3]) ? "required" : "" %>>
+  </div>
+<% } %>
+</div>
