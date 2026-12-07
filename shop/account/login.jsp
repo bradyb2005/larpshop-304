@@ -22,8 +22,25 @@ session.removeAttribute("loginMessage");
       <input id="password" name="password" type="password" maxlength="30" required autocomplete="current-password"></div>
     <button type="submit" class="btn btn-gold btn-block">Log In</button>
   </form>
+  <div class="test-logins">
+    <p class="muted center"><small>Test accounts: fill in the form with</small></p>
+    <p class="center">
+      <button type="button" class="btn btn-outline btn-sm" data-user="arnold" data-pass="304Arnold!">Customer (arnold)</button>
+      <button type="button" class="btn btn-outline btn-sm" data-user="admin" data-pass="304Admin!">Administrator (admin)</button>
+    </p>
+  </div>
   <p class="center">New here? <a href="account/register.jsp">Create an account</a></p>
 </div>
+<script>
+  // Test-account buttons fill in the login form; the user still clicks Log In.
+  document.querySelectorAll('.test-logins [data-user]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.getElementById('username').value = b.dataset.user;
+      document.getElementById('password').value = b.dataset.pass;
+      document.getElementById('password').focus();
+    });
+  });
+</script>
 <%@ include file="/WEB-INF/includes/footer.jspf" %>
 </body>
 </html>

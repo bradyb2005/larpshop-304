@@ -68,7 +68,8 @@ All logos are SVGs in `shop/img/logos/`, using the gold-foil gradient (`#9A7432`
 | Asset | File | Use |
 |---|---|---|
 | <img src="shop/img/logos/larpshop-logo.svg" width="200" alt="Main logo"> | `larpshop-logo.svg` | Main logo with tagline (light backgrounds) |
-| <img src="shop/img/logos/larpshop-navbar.svg" width="160" alt="Navbar logo"> | `larpshop-navbar.svg` | Site header / navbar |
+| <img src="shop/img/logos/larpshop-navbar.svg" width="160" alt="Navbar logo"> | `larpshop-navbar.svg` | Navbar wordmark, light backgrounds |
+| <img src="shop/img/logos/larpshop-navbar-dark.svg" width="160" alt="Navbar logo, dark"> | `larpshop-navbar-dark.svg` | Site header (dark background) |
 | <img src="shop/img/logos/larpshop-navbar-black.svg" width="160" alt="Black wordmark"> | `larpshop-navbar-black.svg` | One-colour wordmark, light backgrounds |
 | <img src="shop/img/logos/larpshop-navbar-white.svg" width="160" alt="White wordmark"> | `larpshop-navbar-white.svg` | One-colour wordmark, dark backgrounds |
 | <img src="shop/img/favicon.svg" width="40" alt="Favicon"> | `../favicon.svg` | Browser tab icon |
@@ -86,9 +87,7 @@ TODO (if deployed)
 | beth | 304Beth! |
 | admin | 304Admin! (administrator) |
 
-Only accounts with `isAdmin = 1` (the `admin` user) can open the admin pages.
-
-**Test card for checkout:** `4111 1111 1111 1111`, any future expiry, any 3-digit security code. No real payment is taken; only the last 4 digits are stored when "save card" is ticked.
+Only accounts with `isAdmin = 1` (the `admin` user) can open the admin pages. The login page has **Customer** and **Administrator** buttons that fill in the `arnold` and `admin` accounts.
 
 ## Product images
 Images live in `shop/img/` and are named `<category>_<item>.jpeg` (e.g. `larptech_phone.jpeg`). The file for each product is set in `ddl/SQLServer_orderdb.ddl` (search for `productImageURL`). A product without an image file shows a "photo coming soon" placeholder.
@@ -100,7 +99,7 @@ All paths are under `/shop/`. Features map to developProjectFeatureMarking.
 | Feature | Where | How to test |
 |---|---|---|
 | Product listing, search, product details | `products/listprod.jsp`, `products/product.jsp` | Click **Shop**, search "larp", open any product |
-| Shopping cart, checkout, ordering | `cart/addcart.jsp`, `cart/showcart.jsp`, `cart/checkout.jsp`, `cart/order.jsp` | Add items, open **Cart**, **Check Out**, place an order with the test card |
+| Shopping cart, checkout, ordering | `cart/addcart.jsp`, `cart/showcart.jsp`, `cart/checkout.jsp`, `cart/order.jsp` | Add items, open **Cart**, **Check Out**, enter a shipping address and place the order |
 | Login/logout and customer order history | `account/login.jsp`, `account/logout.jsp`, `account/profile.jsp` | Log in as `arnold`, open **My Orders** |
 | Product page with images | `products/product.jsp`, `products/displayImage.jsp` | Open any product; items without a photo show a placeholder |
 | Administrator sales reporting | `admin/index.jsp` | Log in as `admin`, open **Admin**: "Sales Report By Day" table |
@@ -115,7 +114,6 @@ All paths are under `/shop/`. Features map to developProjectFeatureMarking.
 | Cart quantity updates and removing items | `cart/showcart.jsp`, `cart/updatecart.jsp` | Change a quantity (totals update live), **Remove**, **Empty cart** |
 | Cart stored in database between sessions | `cartitem` table, `common.jspf` (`saveCart`, `mergeSavedCart`) | Log in, add items, log out (cart empties), log back in: the cart is restored |
 | User registration and account editing | `account/register.jsp`, `account/editaccount.jsp`, `account/customer.jsp` | **Register** (unique user ID and email, password rules), then **My Account &rarr; Edit** (password change needs the current password) |
-| Authenticated checkout with payment and shipping | `cart/checkout.jsp`, `cart/order.jsp` | Checkout requires login; address is prefilled; card type, Luhn-checked number, expiry and CVV are validated; cards can be saved and reused |
 | View and update warehouse inventory | `admin/inventory.jsp` | Filter by warehouse/product/low stock, edit quantity and price, stock a product, add a warehouse |
 | Administrator product management | `admin/products.jsp`, `admin/productform.jsp` | Add (with new category, image picker, initial stock), edit, delete (blocked for products with past orders) |
 | Advanced reporting with charts | `admin/index.jsp` | KPI tiles, bar charts of sales by day, revenue by category and top products, low-stock list |

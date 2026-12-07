@@ -7,7 +7,7 @@ int hdrCartCount = cartCount(session);
 %>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="logo" href="index.jsp"><img src="img/logos/larpshop-navbar-white.svg" alt="LarpShop home"></a>
+    <a class="logo" href="index.jsp"><img src="img/logos/larpshop-navbar-dark.svg" alt="LarpShop home"></a>
     <form class="header-search" action="products/listprod.jsp" method="get" role="search">
       <input type="search" name="q" id="header-q" placeholder="Search flex props&hellip;" autocomplete="off" aria-label="Search products">
       <div id="suggest-box" class="suggest" role="listbox" hidden></div>

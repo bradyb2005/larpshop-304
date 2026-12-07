@@ -1,22 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" %>
 <%@ include file="/WEB-INF/includes/common.jspf" %>
 <%@ include file="/WEB-INF/includes/auth.jspf" %>
-<%!
-/** Luhn checksum used by all major card numbers. */
-private boolean luhnValid(String digits)
-{
-    int sum = 0;
-    boolean doubleIt = false;
-    for (int i = digits.length() - 1; i >= 0; i--)
-    {
-        int d = digits.charAt(i) - '0';
-        if (doubleIt) { d *= 2; if (d > 9) d -= 9; }
-        sum += d;
-        doubleIt = !doubleIt;
-    }
-    return sum % 10 == 0;
-}
-%>
 <%
 // Places the order for the logged-in customer from the session cart, in one transaction.
 request.setCharacterEncoding("UTF-8");
@@ -36,8 +20,7 @@ int customerId = sessionCustomerId(session);
 
 // ----- validate the form -----
 Map<String, String> form = new HashMap<>();
-for (String f : new String[] {"shipAddress", "shipCity", "shipState", "shipPostal", "shipCountry",
-                              "payment", "cardType", "expMonth", "expYear", "saveCard"})
+for (String f : new String[] {"shipAddress", "shipCity", "shipState", "shipPostal", "shipCountry"})
     form.put(f, param(request, f));
 List<String> errors = new ArrayList<>();
 String[][] shipFields = { {"shipAddress", "Street address", "50"}, {"shipCity", "City", "40"},
@@ -47,44 +30,6 @@ for (String[] f : shipFields)
     String v = form.get(f[0]);
     if (v.isEmpty()) errors.add(f[1] + " is required.");
     else if (v.length() > Integer.parseInt(f[2])) errors.add(f[1] + " must be at most " + f[2] + " characters.");
-}
-
-String payment = form.get("payment");
-Integer savedPaymentId = null;
-String cardDigits = param(request, "cardNumber").replaceAll("[\\s-]", "");
-String cardType = form.get("cardType");
-java.time.LocalDate expiry = null;
-if (payment.startsWith("saved:"))
-{
-    savedPaymentId = parseIntOrNull(payment.substring(6));
-    if (savedPaymentId == null) errors.add("Choose a payment method.");
-}
-else if ("new".equals(payment))
-{
-    String cvv = param(request, "cvv");
-    if (!Arrays.asList("Visa", "MasterCard", "Amex").contains(cardType))
-        errors.add("Choose a card type.");
-    else if (!cardDigits.matches("\\d{13,19}") || !luhnValid(cardDigits))
-        errors.add("Enter a valid card number.");
-    else if (("Visa".equals(cardType) && !cardDigits.startsWith("4"))
-          || ("MasterCard".equals(cardType) && !cardDigits.matches("^(5[1-5]|2[2-7]).*"))
-          || ("Amex".equals(cardType) && !cardDigits.matches("^3[47]\\d{13}$")))
-        errors.add("That card number is not a " + cardType + " number.");
-    Integer m = parseIntOrNull(form.get("expMonth")), y = parseIntOrNull(form.get("expYear"));
-    if (m == null || y == null || m < 1 || m > 12)
-        errors.add("Choose the card expiry date.");
-    else
-    {
-        expiry = java.time.YearMonth.of(y, m).atEndOfMonth();
-        if (expiry.isBefore(java.time.LocalDate.now()))
-            errors.add("That card has expired.");
-    }
-    if (!cvv.matches("Amex".equals(cardType) ? "\\d{4}" : "\\d{3}"))
-        errors.add("Enter the " + ("Amex".equals(cardType) ? "4" : "3") + "-digit security code.");
-}
-else
-{
-    errors.add("Choose a payment method.");
 }
 
 if (!errors.isEmpty())
@@ -98,7 +43,6 @@ if (!errors.isEmpty())
 // ----- place the order -----
 int orderId = 0;
 BigDecimal total = BigDecimal.ZERO;
-String paymentLabel = null;
 List<Object[]> lines = new ArrayList<>();   // name, qty, price, subtotal
 String failure = null;
 
@@ -107,41 +51,6 @@ try (Connection con = getConnection())
     con.setAutoCommit(false);
     try
     {
-        // Payment method
-        if (savedPaymentId != null)
-        {
-            try (PreparedStatement ps = con.prepareStatement(
-                     "SELECT paymentType, paymentNumber FROM paymentmethod WHERE paymentMethodId = ? AND customerId = ? "
-                   + "AND paymentExpiryDate >= CAST(GETDATE() AS DATE)"))
-            {
-                ps.setInt(1, savedPaymentId);
-                ps.setInt(2, customerId);
-                try (ResultSet rs = ps.executeQuery())
-                {
-                    if (!rs.next())
-                        throw new IllegalStateException("That saved card is not available. Choose another payment method.");
-                    paymentLabel = rs.getString(1) + " " + rs.getString(2);
-                }
-            }
-        }
-        else
-        {
-            String masked = "**** " + cardDigits.substring(cardDigits.length() - 4);
-            paymentLabel = cardType + " " + masked;
-            if ("1".equals(form.get("saveCard")))
-            {
-                try (PreparedStatement ps = con.prepareStatement(
-                         "INSERT INTO paymentmethod (paymentType, paymentNumber, paymentExpiryDate, customerId) VALUES (?, ?, ?, ?)"))
-                {
-                    ps.setString(1, cardType);
-                    ps.setString(2, masked);
-                    ps.setDate(3, java.sql.Date.valueOf(expiry));
-                    ps.setInt(4, customerId);
-                    ps.executeUpdate();
-                }
-            }
-        }
-
         // Order header
         try (PreparedStatement ps = con.prepareStatement(
                  "INSERT INTO ordersummary (orderDate, totalAmount, shiptoAddress, shiptoCity, shiptoState, "
@@ -221,7 +130,7 @@ catch (IllegalStateException ex)
 catch (SQLException | RuntimeException ex)
 {
     log("Unable to place order", ex);
-    failure = "Unable to place your order. Nothing was charged; please try again.";
+    failure = "Unable to place your order. Please try again.";
 }
 
 if (failure != null)
@@ -255,8 +164,6 @@ cart.clear();
   </table>
   <h3>Shipping to</h3>
   <p><%= escapeHtml(form.get("shipAddress")) %><br><%= escapeHtml(form.get("shipCity")) %>, <%= escapeHtml(form.get("shipState")) %> <%= escapeHtml(form.get("shipPostal")) %><br><%= escapeHtml(form.get("shipCountry")) %></p>
-  <h3>Paid with</h3>
-  <p><%= escapeHtml(paymentLabel) %></p>
   <p><a class="btn" href="account/profile.jsp">View my orders</a> <a class="btn btn-outline" href="products/listprod.jsp">Keep shopping</a></p>
 </div>
 <%@ include file="/WEB-INF/includes/footer.jspf" %>

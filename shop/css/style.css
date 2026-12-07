@@ -209,8 +209,6 @@ tr.removing { opacity: .3; transition: opacity .25s; }
 /* ---------- checkout ---------- */
 .checkout-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
 @media (max-width: 860px) { .checkout-layout { grid-template-columns: 1fr; } }
-.radio-card { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-weight: normal; cursor: pointer; background: #fff; }
-.radio-card input { width: auto; }
 
 /* ---------- admin ---------- */
 .admin-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
