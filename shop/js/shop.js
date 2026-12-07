@@ -185,7 +185,7 @@
     };
     filterForm.addEventListener('input', function (e) {
       clearTimeout(ftimer);
-      ftimer = setTimeout(refresh, e.target.type === 'text' || e.target.type === 'search' || e.target.type === 'number' ? 300 : 0);
+      ftimer = setTimeout(refresh, /^(text|search|number|range)$/.test(e.target.type) ? 300 : 0);
     });
     filterForm.addEventListener('change', function () { clearTimeout(ftimer); refresh(); });
     filterForm.addEventListener('submit', function (e) { e.preventDefault(); refresh(); });
