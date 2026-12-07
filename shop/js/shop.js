@@ -51,7 +51,7 @@
     });
   }
 
-  // ---------- confirm dialogs on destructive forms ----------
+  // ---------- confirm dialogs on destructive forms and links (e.g. Log Out) ----------
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (form.hasAttribute('data-confirm') && !window.confirm(form.getAttribute('data-confirm'))) {
@@ -59,6 +59,10 @@
       e.stopImmediatePropagation();
     }
   }, true);
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[data-confirm]');
+    if (link && !window.confirm(link.getAttribute('data-confirm'))) e.preventDefault();
+  });
 
   // ---------- add to cart without leaving the page ----------
   document.addEventListener('submit', function (e) {

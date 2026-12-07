@@ -22,7 +22,7 @@ int hdrCartCount = cartCount(session);
         <a href="account/customer.jsp">My Account</a>
         <a href="account/profile.jsp">My Orders</a>
         <% if (hdrAdmin) { %><a href="admin/index.jsp" class="nav-admin">Admin</a><% } %>
-        <a href="account/logout.jsp">Log Out</a>
+        <a href="account/logout.jsp" data-confirm="Log out of LarpShop?">Log Out</a>
       <% } %>
       <a href="cart/showcart.jsp" class="cart-link">Cart <span id="cart-count" class="badge"><%= hdrCartCount %></span></a>
     </nav>

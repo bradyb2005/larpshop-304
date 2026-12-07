@@ -200,7 +200,6 @@ INSERT product(productName, categoryId, productPrice, believability, productDesc
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTote "The Tote Bag" Canvas Carryall', 3, 18.99, 85, 'Structured natural canvas tote with bold "THE TOTE BAG" lettering, so everyone knows it is a designer tote bag. Spoiler: the designer is us.');
 
 -- Category 4: LarpIQ (look like a tortured philosopher or tenured professor)
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChess Mid-Game "Grandmaster" Board', 4, 26.99, 91, 'Wooden chessboard with pieces glued permanently into move 34 of a famous 1972 match so guests think you paused a high-level game.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTome "Purely Theoretical" Hollow Hardcover', 4, 18.99, 94, 'Heavy black cloth-bound hardcover of "Purely Theoretical" by Parker Leaf, complete with gold-foil spine. Nobody has ever read it, including the author. Hollowed interior holds snacks, a phone charger, or your actual comic book.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpSpecs Tortoiseshell Architect Frames', 4, 15.99, 88, 'Zero-prescription clear glass lenses with blue-tint anti-reflective coating for squinting thoughtfully at restaurant menus.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpDegree Collegium Simulacri Framed Doctorate', 4, 24.99, 85, 'Mahogany-framed, gold-sealed Doctor Philosophiae in Rebus Inanibus from the prestigious Collegium Simulacri, certifying a Doctorate in Pointless Things with a concentration in Simulated Depth. Conferred without research, defense, or review. Write your own name on the line.');
@@ -210,7 +209,6 @@ INSERT product(productName, categoryId, productPrice, believability, productDesc
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChair Cardboard Mid-Century Lounge Chair', 5, 44.99, 91, 'Full-size mid-century-style lounge chair, tufted cushions and all, built entirely from corrugated cardboard. Engineered to sit in the background corner of your Zoom calls. Do not sit in it.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpCellar Empty Bottle Trio', 5, 27.99, 94, 'Three rinsed green glass bottles with ornate gold labels in a script so fancy nobody can read it, which is the point. Ready to display on top of your mini-fridge. Not affiliated with any real champagne house or vineyard.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpMarble Peel-and-Stick Countertop Sheet', 5, 14.99, 87, 'Adhesive Carrara marble vinyl to turn a scarred dorm desk into an upscale flat-lay photo backdrop in 30 seconds.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpDecanter Crystal Carafe (Grape Juice)', 5, 23.99, 92, 'Heavy cut-glass decanter pre-filled with $3 Concord grape juice that looks like a $400 1982 vintage.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('Literally a Green Screen', 5, 100.00, 100, 'Make your own larp with this revolutionary LarpShop approved technology.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPlant Never-Dies Faux Rubber Plant', 5, 29.99, 90, 'Glossy plastic rubber plant in a matte stone-look pot. Needs zero water, zero sunlight, and zero commitment. Arrives pre-dusted so it looks like you have been keeping it alive for years.');
 
@@ -230,17 +228,15 @@ UPDATE product SET productImageURL = 'img/larpfashion_loafers.jpeg' WHERE produc
 UPDATE product SET productImageURL = 'img/larpfashion_belt.jpeg' WHERE productId = 13;
 UPDATE product SET productImageURL = 'img/larpfashion_shades.jpeg' WHERE productId = 14;
 UPDATE product SET productImageURL = 'img/larpfashion_tote.jpeg' WHERE productId = 15;
-UPDATE product SET productImageURL = 'img/larpiq_chess.jpeg' WHERE productId = 16;
-UPDATE product SET productImageURL = 'img/larpiq_book.jpeg' WHERE productId = 17;
-UPDATE product SET productImageURL = 'img/larpiq_glasses.jpeg' WHERE productId = 18;
-UPDATE product SET productImageURL = 'img/larpiq_degree.jpeg' WHERE productId = 19;
-UPDATE product SET productImageURL = 'img/larpiq_pen.jpeg' WHERE productId = 20;
-UPDATE product SET productImageURL = 'img/larphome_chair.jpeg' WHERE productId = 21;
-UPDATE product SET productImageURL = 'img/larphome_bottles.jpeg' WHERE productId = 22;
-UPDATE product SET productImageURL = 'img/larphome_marble.jpeg' WHERE productId = 23;
-UPDATE product SET productImageURL = 'img/larphome_decanter.jpeg' WHERE productId = 24;
-UPDATE product SET productImageURL = 'img/larphome_greenscreen.jpeg' WHERE productId = 25;
-UPDATE product SET productImageURL = 'img/larphome_plant.jpeg' WHERE productId = 26;
+UPDATE product SET productImageURL = 'img/larpiq_book.jpeg' WHERE productId = 16;
+UPDATE product SET productImageURL = 'img/larpiq_glasses.jpeg' WHERE productId = 17;
+UPDATE product SET productImageURL = 'img/larpiq_degree.jpeg' WHERE productId = 18;
+UPDATE product SET productImageURL = 'img/larpiq_pen.jpeg' WHERE productId = 19;
+UPDATE product SET productImageURL = 'img/larphome_chair.jpeg' WHERE productId = 20;
+UPDATE product SET productImageURL = 'img/larphome_bottles.jpeg' WHERE productId = 21;
+UPDATE product SET productImageURL = 'img/larphome_marble.jpeg' WHERE productId = 22;
+UPDATE product SET productImageURL = 'img/larphome_greenscreen.jpeg' WHERE productId = 23;
+UPDATE product SET productImageURL = 'img/larphome_plant.jpeg' WHERE productId = 24;
 
 INSERT INTO warehouse(warehouseName) VALUES ('LarpShop Decoy Vault');
 INSERT INTO warehouse(warehouseName) VALUES ('Overflow Storage Unit');
@@ -259,21 +255,19 @@ INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (12
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (13, 1, 7, 21.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (14, 1, 16, 16.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (15, 1, 6, 18.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (16, 1, 4, 26.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (17, 1, 9, 18.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (18, 1, 13, 15.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (19, 1, 8, 24.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (20, 1, 10, 13.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (21, 1, 2, 44.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (22, 1, 5, 27.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (23, 1, 25, 14.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (24, 1, 6, 23.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (25, 1, 1, 100.00);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (26, 1, 7, 29.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (16, 1, 9, 18.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (17, 1, 13, 15.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (18, 1, 8, 24.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (19, 1, 10, 13.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (20, 1, 2, 44.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (21, 1, 5, 27.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (22, 1, 25, 14.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (23, 1, 1, 100.00);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (24, 1, 7, 29.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (1, 2, 20, 19.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (7, 2, 30, 14.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (11, 2, 10, 19.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (25, 2, 2, 100.00);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (23, 2, 2, 100.00);
 
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Arnold', 'Anderson', 'a.anderson@gmail.com', '204-111-2222', '103 AnyWhere Street', 'Winnipeg', 'MB', 'R3X 45T', 'Canada', 'arnold' , '304Arnold!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Bobby', 'Brown', 'bobby.brown@hotmail.ca', '572-342-8911', '222 Bush Avenue', 'Boston', 'MA', '22222', 'United States', 'bobby' , '304Bobby!');
@@ -298,26 +292,24 @@ INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId,
 -- Order 3 cannot be shipped: only 1 green screen in stock, 3 ordered
 INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (3, '2026-10-15 03:30:22', 355.98)
 SELECT @orderId = @@IDENTITY
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 22, 2, 27.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 25, 3, 100.00);
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 21, 2, 27.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 23, 3, 100.00);
 
 INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (2, '2026-10-17 05:45:11', 130.94)
 SELECT @orderId = @@IDENTITY
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 11, 2, 19.99)
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 13, 1, 21.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 17, 1, 18.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 19, 2, 24.99);
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 16, 1, 18.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 18, 2, 24.99);
 
-INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (5, '2026-10-15 10:25:55', 124.96)
+INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (5, '2026-10-15 10:25:55', 49.99)
 SELECT @orderId = @@IDENTITY
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 3, 1, 49.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 16, 1, 26.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 24, 2, 23.99);
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 3, 1, 49.99);
 
 INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (4, '2026-11-02 14:12:40', 89.96)
 SELECT @orderId = @@IDENTITY
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 21, 1, 44.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 23, 3, 14.99);
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 20, 1, 44.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 22, 3, 14.99);
 
 -- More recent orders so the admin sales charts have a trend to show
 INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (1, '2026-11-10 11:02:00', 54.97)
@@ -328,14 +320,14 @@ INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId,
 INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (3, '2026-11-18 16:40:00', 81.96)
 SELECT @orderId = @@IDENTITY
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 5, 1, 39.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 20, 1, 13.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 18, 1, 15.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 19, 1, 13.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 17, 1, 15.99)
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 9, 1, 11.99);
 
 INSERT INTO ordersummary (customerId, orderDate, totalAmount) VALUES (5, '2026-11-27 20:15:00', 102.96)
 SELECT @orderId = @@IDENTITY
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 2, 1, 24.99)
-INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 26, 1, 29.99)
+INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 24, 1, 29.99)
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 4, 1, 34.99)
 INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (@orderId, 8, 1, 12.99);
 
@@ -349,7 +341,6 @@ INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComme
 INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (4, '2026-10-21 09:30:00', 1, 10, 'My date asked what time it was. It was 10:10. It is always 10:10.');
 INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2026-10-19 20:15:00', 2, 6, 'Valet tried to find my car for 40 minutes. Best night of my life.');
 INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (2, '2026-10-25 16:45:00', 2, 11, 'Walked outside in the rain and my chain turned green. Should have read the description.');
-INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2026-10-26 11:05:00', 2, 19, 'My parents finally stopped asking when I''m going to graduate.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2026-10-26 11:05:00', 2, 18, 'My parents finally stopped asking when I''m going to graduate.');
 INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (3, '2026-10-22 08:20:00', 5, 3, 'Pinched the air in a cafe for an hour. A barista asked if I was okay.');
-INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (5, '2026-10-23 19:40:00', 5, 16, 'A guest tried to make a move. I said I was in the middle of a game. Nobody can ever know.');
-INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (4, '2026-11-05 13:10:00', 4, 21, 'Coworkers on Zoom keep complimenting my chair. I sit on a milk crate.');
+INSERT INTO review (reviewRating, reviewDate, customerId, productId, reviewComment) VALUES (4, '2026-11-05 13:10:00', 4, 20, 'Coworkers on Zoom keep complimenting my chair. I sit on a milk crate.');
