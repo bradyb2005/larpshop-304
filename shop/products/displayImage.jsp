@@ -1,4 +1,4 @@
-<%@ page import="java.sql.*,java.io.*" trimDirectiveWhitespaces="true" %><%@ include file="jdbc.jsp" %><%
+<%@ page import="java.sql.*,java.io.*" trimDirectiveWhitespaces="true" %><%@ include file="/WEB-INF/includes/jdbc.jspf" %><%
 // This JSP returns ONLY image bytes, never HTML or text output.
 String idText = request.getParameter("id");
 int productId;
