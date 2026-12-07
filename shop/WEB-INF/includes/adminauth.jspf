@@ -1,6 +1,6 @@
 <%
 // Include BEFORE any HTML output on administrator pages. Requires a logged-in user with isAdmin = 1.
-if (session.getAttribute("authenticatedUser") == null)
+if (session.getAttribute("authenticatedUser") == null || session.getAttribute("customerId") == null)
 {
     if ("GET".equalsIgnoreCase(request.getMethod()))
     {

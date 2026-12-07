@@ -1,6 +1,6 @@
 <%
 // Include this file BEFORE any HTML output on pages that require a login.
-if (session.getAttribute("authenticatedUser") == null)
+if (session.getAttribute("authenticatedUser") == null || session.getAttribute("customerId") == null)
 {
     // Return here after logging in (GET pages only; a form POST cannot be replayed).
     if ("GET".equalsIgnoreCase(request.getMethod()))
