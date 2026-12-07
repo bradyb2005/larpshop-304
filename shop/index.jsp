@@ -1,35 +1,75 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ include file="escape.jspf" %>
-<%
-String userName = (String) session.getAttribute("authenticatedUser");
-%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" %>
+<%@ include file="/WEB-INF/includes/common.jspf" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>LarpShop | Look Rich. Spend Less.</title>
+<%@ include file="/WEB-INF/includes/head.jspf" %>
+<title>LarpShop | Look Rich. Spend Less.</title>
 </head>
 <body>
-<h1 align="center">Welcome to LarpShop</h1>
-<p align="center"><em>Luxury-grade flex props and decoy goods. Looks expensive. Isn't.</em></p>
+<%@ include file="/WEB-INF/includes/header.jspf" %>
 
-<h2 align="center"><a href="listprod.jsp">Begin Shopping</a></h2>
-<h2 align="center"><a href="listorder.jsp">List All Orders</a></h2>
+<section class="hero">
+  <div>
+    <h1>Luxury-grade <span>flex props</span>.<br>Looks expensive. Isn't.</h1>
+    <p>Decoy tech, fake status symbols and hollow designer goods, each rated for how believable it looks.</p>
+    <p><a class="btn btn-gold" href="products/listprod.jsp">Begin Shopping</a>
+       <% if (session.getAttribute("authenticatedUser") == null) { %>
+       <a class="btn btn-outline" style="color:#fff;border-color:#666" href="account/register.jsp">Create an account</a>
+       <% } %></p>
+  </div>
+  <img src="img/logos/larpshop-logo-dark.svg" alt="LarpShop: Luxury Decoys &amp; Flex Props">
+</section>
 
-<% if (userName == null) { %>
-<h2 align="center"><a href="login.jsp">Log In</a></h2>
-<% } else { %>
-<h3 align="center">Signed in as: <%= escapeHtml(userName) %></h3>
+<%
+Integer homeCustomerId = sessionCustomerId(session);
+String recommended = "";
+boolean personalized = false;
+StringBuilder categoryTiles = new StringBuilder();
+try (Connection con = getConnection())
+{
+    try (PreparedStatement ps = con.prepareStatement(
+             "SELECT c.categoryId, c.categoryName, COUNT(p.productId) AS n FROM category c "
+           + "LEFT JOIN product p ON p.categoryId = c.categoryId GROUP BY c.categoryId, c.categoryName ORDER BY c.categoryName");
+         ResultSet rs = ps.executeQuery())
+    {
+        while (rs.next())
+            categoryTiles.append("<a class=\"cat-tile\" href=\"products/listprod.jsp?category=").append(rs.getInt("categoryId"))
+                .append("\">").append(escapeHtml(rs.getString("categoryName")))
+                .append("<small>").append(rs.getInt("n")).append(" products</small></a>");
+    }
+    if (homeCustomerId != null)
+    {
+        // Only call it personalized if the customer has any history to base it on.
+        try (PreparedStatement ps = con.prepareStatement(
+                 "SELECT (SELECT COUNT(*) FROM ordersummary WHERE customerId = ?) + "
+               + "(SELECT COUNT(*) FROM cartitem WHERE customerId = ?) + (SELECT COUNT(*) FROM review WHERE customerId = ?)"))
+        {
+            ps.setInt(1, homeCustomerId); ps.setInt(2, homeCustomerId); ps.setInt(3, homeCustomerId);
+            try (ResultSet rs = ps.executeQuery()) { personalized = rs.next() && rs.getInt(1) > 0; }
+        }
+    }
+    recommended = recommendationsFor(con, personalized ? homeCustomerId : null, 8);
+}
+catch (SQLException ex)
+{
+    log("Unable to load home page data", ex);
+    out.println("<div class=\"flash flash-error\">The store database is unavailable right now.</div>");
+}
+%>
 
-<h2 align="center"><a href="logout.jsp">Log Out</a></h2>
+<h2>Shop by category</h2>
+<div class="cat-tiles"><%= categoryTiles %></div>
+
+<div class="section-head">
+  <h2><%= personalized ? "Recommended for you" : "Best sellers" %></h2>
+  <a href="products/listprod.jsp?sort=popular">See all &rarr;</a>
+</div>
+<% if (personalized) { %>
+<p class="muted">Picked from the categories you buy, save to your cart and rate highly, leaving out things you already own.</p>
 <% } %>
+<div class="grid"><%= recommended %></div>
 
-<h2 align="center"><a href="customer.jsp">Customer Information</a></h2>
-<h2 align="center"><a href="admin.jsp">Administrator Report</a></h2>
-
-<h3 align="center">Shipment Tests</h3>
-<p align="center"><a href="ship.jsp?orderId=1">Process order 1</a> |
-    <a href="ship.jsp?orderId=3">Process order 3</a></p>
-<p align="center"><small>Shipment processing changes inventory once implemented. Use the lab sample database for these tests.</small></p>
+<%@ include file="/WEB-INF/includes/footer.jspf" %>
 </body>
 </html>
