@@ -49,9 +49,16 @@ Open `/shop/admin/loaddata.jsp` and click **Reset Database**. Do this once if yo
 
 ## Test accounts
 
+The `admin` account is created without a password, so nobody can log in as admin until you set one. Set it with:
+
+```
+docker exec -it cosc304-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '304#sa#pw' -No -d orders -Q "UPDATE customer SET password = 'YourPassword1' WHERE userid = 'admin'"
+```
+
+Resetting the database clears it again.
+
 | User ID | Password | Role |
 |---|---|---|
-| `admin` | `304Admin!` | Administrator |
 | `arnold` | `304Arnold!` | Customer |
 | `bobby` | `304Bobby!` | Customer |
 | `candace` | `304Candace!` | Customer |

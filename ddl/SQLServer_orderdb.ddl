@@ -276,7 +276,7 @@ INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Darren', 'Doe', 'oe@doe.com', '250-807-2222', '444 Dover Lane', 'Kelowna', 'BC', 'V1V 2X9', 'Canada', 'darren' , '304Darren!');
 INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password) VALUES ('Elizabeth', 'Elliott', 'engel@uiowa.edu', '555-666-7777', '555 Everwood Street', 'Iowa City', 'IA', '52241', 'United States', 'beth' , '304Beth!');
 -- Administrator account (customerId 6): only isAdmin = 1 users can open the admin pages.
-INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password, isAdmin) VALUES ('Larp', 'Admin', 'admin@larpshop.example', '250-555-0100', '1 Decoy Drive', 'Kelowna', 'BC', 'V1V 1V7', 'Canada', 'admin', '304Admin!', 1);
+INSERT INTO customer (firstName, lastName, email, phonenum, address, city, state, postalCode, country, userid, password, isAdmin) VALUES ('Larp', 'Admin', 'admin@larpshop.example', '250-555-0100', '1 Decoy Drive', 'Kelowna', 'BC', 'V1V 1V7', 'Canada', 'admin', NULL, 1);
 
 -- Order 1 can be shipped: enough inventory for every item
 DECLARE @orderId int
