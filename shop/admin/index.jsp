@@ -2,7 +2,7 @@
 <%@ include file="/WEB-INF/includes/common.jspf" %>
 <%@ include file="/WEB-INF/includes/adminauth.jspf" %>
 <%
-// Administrator dashboard: KPIs, charts and the Lab 8 sales-by-day report.
+// Administrator dashboard: KPIs, sales by day (chart or the Lab 8 report table), low stock, and two sales charts.
 String adminPage = "index";
 BigDecimal revenue = BigDecimal.ZERO;
 int orderCount = 0, customerCount = 0, pendingCount = 0;
@@ -108,82 +108,106 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
   <div class="kpi"><div class="kpi-label">Orders</div><div class="kpi-value"><%= orderCount %></div></div>
   <div class="kpi"><div class="kpi-label">Average order</div><div class="kpi-value"><%= money(avgOrder) %></div></div>
   <div class="kpi"><div class="kpi-label">Customers</div><div class="kpi-value"><%= customerCount %></div></div>
-  <div class="kpi"><div class="kpi-label">Awaiting shipment</div><div class="kpi-value"><a href="admin/listorder.jsp"><%= pendingCount %></a></div></div>
+  <a class="kpi kpi-link<%= pendingCount > 0 ? " kpi-alert" : "" %>" href="admin/listorder.jsp">
+    <div class="kpi-label">Awaiting shipment</div>
+    <div class="kpi-value"><%= pendingCount %><small class="kpi-unit"><%= pendingCount == 1 ? "order" : "orders" %> &rarr;</small></div></a>
 </div>
 
-<div class="charts">
-  <div class="panel wide">
-    <h2 style="margin-top:0">Sales by day</h2>
-    <div class="chart-box"><canvas id="dailyChart" aria-label="Bar chart of total sales per day" role="img"></canvas></div>
-  </div>
-  <div class="panel">
-    <h2 style="margin-top:0">Revenue by category</h2>
-    <div class="chart-box"><canvas id="categoryChart" aria-label="Bar chart of revenue per product category" role="img"></canvas></div>
-  </div>
-  <div class="panel">
-    <h2 style="margin-top:0">Top products by units sold</h2>
-    <div class="chart-box"><canvas id="productChart" aria-label="Bar chart of units sold for the top products" role="img"></canvas></div>
-  </div>
-</div>
+<div class="dash">
+  <section class="panel dash-panel">
+    <div class="dash-head">
+      <h2>Sales by day</h2>
+      <div class="seg" role="group" aria-label="Show sales as">
+        <button type="button" class="seg-btn" data-show="sales-chart" aria-pressed="true">Chart</button>
+        <button type="button" class="seg-btn" data-show="sales-table" aria-pressed="false">Table</button>
+      </div>
+    </div>
+    <div id="sales-chart" class="chart-box"><canvas id="dailyChart" aria-label="Bar chart of total sales per day" role="img"></canvas></div>
+    <%-- Lab 8 "Administrator Sales Report By Day": the same numbers as the chart, as a table. --%>
+    <div id="sales-table" class="dash-table">
+      <table class="data" data-sortable>
+        <thead><tr><th data-default-sort>Date</th><th class="num">Orders</th><th class="num">Total sales</th></tr></thead>
+        <tbody>
+        <% for (String[] d : daily) { %>
+          <tr><td><%= d[0] %></td><td class="num"><%= d[2] %></td><td class="num"><%= money(new BigDecimal(d[1])) %></td></tr>
+        <% } %>
+        <% if (daily.isEmpty()) { %><tr><td colspan="3">No sales have been recorded.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-<div class="product-layout" style="margin-top:20px">
-  <div>
-    <h2>Administrator Sales Report By Day</h2>
-    <table class="data" data-sortable>
-      <thead><tr><th>Date</th><th class="num">Orders</th><th class="num">Total Sales</th></tr></thead>
-      <tbody>
-      <% for (String[] d : daily) { %>
-        <tr><td><%= d[0] %></td><td class="num"><%= d[2] %></td><td class="num"><%= money(new BigDecimal(d[1])) %></td></tr>
+  <section class="panel dash-panel">
+    <div class="dash-head">
+      <h2>Low stock</h2>
+      <a class="dash-more" href="admin/inventory.jsp?low=1">Inventory &rarr;</a>
+    </div>
+    <% if (lowStock.isEmpty()) { %>
+      <p class="muted">Everything has more than 3 units in stock.</p>
+    <% } else { %>
+    <ul class="dash-list">
+      <% for (String[] l : lowStock) { int units = Integer.parseInt(l[2]); %>
+      <li><span class="with-icon"><%= rowIcon(l[3]) %><a class="row-link" href="admin/inventory.jsp?productId=<%= l[0] %>"><%= escapeHtml(l[1]) %></a></span>
+        <% if (units == 0) { %><span class="pill-out">Out</span><% } else { %><span class="pill-low"><%= units %> left</span><% } %></li>
       <% } %>
-      <% if (daily.isEmpty()) { %><tr><td colspan="3">No sales have been recorded.</td></tr><% } %>
-      </tbody>
-    </table>
-  </div>
-  <div>
-    <h2>Low stock (3 or fewer)</h2>
-    <table class="data" data-sortable>
-      <thead><tr><th>Product</th><th class="num">Units on hand</th></tr></thead>
-      <tbody>
-      <% for (String[] l : lowStock) { %>
-        <tr class="low-row"><td data-sort="<%= escapeHtml(l[1]) %>"><span class="with-icon"><%= rowIcon(l[3]) %><a href="admin/inventory.jsp?productId=<%= l[0] %>"><%= escapeHtml(l[1]) %></a></span></td><td class="num"><%= l[2] %></td></tr>
-      <% } %>
-      <% if (lowStock.isEmpty()) { %><tr><td colspan="2">Everything is well stocked.</td></tr><% } %>
-      </tbody>
-    </table>
-  </div>
+    </ul>
+    <% } %>
+  </section>
+
+  <section class="panel dash-panel">
+    <h2>Revenue by category</h2>
+    <div class="chart-box short"><canvas id="categoryChart" aria-label="Bar chart of revenue per product category" role="img"></canvas></div>
+  </section>
+
+  <section class="panel dash-panel">
+    <h2>Top products by units sold</h2>
+    <div class="chart-box short"><canvas id="productChart" aria-label="Bar chart of units sold for the top products" role="img"></canvas></div>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (function () {
+  // Chart / Table switch for sales by day (both are in the page; without JS both show).
+  var segs = document.querySelectorAll('.seg-btn');
+  var showPart = function (id) {
+    segs.forEach(function (b) { var on = b.getAttribute('data-show') === id; b.setAttribute('aria-pressed', on); document.getElementById(b.getAttribute('data-show')).hidden = !on; });
+  };
+  segs.forEach(function (b) { b.addEventListener('click', function () { showPart(b.getAttribute('data-show')); }); });
+  showPart('sales-chart');
+
   if (!window.Chart) return;
   var gold = '#9a7432';
   var money = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' });
+  var wholeMoney = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });   // axis ticks
+  var shortDate = function (iso) { var d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }); };
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.color = '#4a4a4a';
   Chart.defaults.plugins.legend.display = false;   // one series per chart: the title names it
   var grid = { color: '#ece6da' };
-  var bar = { backgroundColor: gold, hoverBackgroundColor: '#8c6828', borderRadius: 4, borderSkipped: 'start', maxBarThickness: 36 };
+  var bar = { backgroundColor: gold, hoverBackgroundColor: '#8c6828', borderRadius: 4, borderSkipped: 'start', maxBarThickness: 28 };
 
   new Chart(document.getElementById('dailyChart'), {
     type: 'bar',
     data: { labels: <%= dayLabels %>, datasets: [Object.assign({ label: 'Sales', data: <%= dayValues %> }, bar)] },
     options: { maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, grid: grid, ticks: { callback: function (v) { return money.format(v); } } }, x: { grid: { display: false } } },
-      plugins: { tooltip: { callbacks: { label: function (c) { return ' ' + money.format(c.parsed.y); } } } } }
+      scales: { y: { beginAtZero: true, grid: grid, border: { display: false }, ticks: { maxTicksLimit: 5, callback: function (v) { return wholeMoney.format(v); } } },
+                x: { grid: { display: false }, ticks: { callback: function (v) { return shortDate(this.getLabelForValue(v)); } } } },
+      plugins: { tooltip: { callbacks: { title: function (items) { return shortDate(items[0].label) + ', ' + items[0].label.slice(0, 4); },
+                                         label: function (c) { return ' ' + money.format(c.parsed.y); } } } } }
   });
   new Chart(document.getElementById('categoryChart'), {
     type: 'bar',
     data: { labels: <%= catLabels %>, datasets: [Object.assign({ label: 'Revenue', data: <%= catValues %> }, bar)] },
     options: { indexAxis: 'y', maintainAspectRatio: false,
-      scales: { x: { beginAtZero: true, grid: grid, ticks: { callback: function (v) { return money.format(v); } } }, y: { grid: { display: false } } },
+      scales: { x: { beginAtZero: true, grid: grid, border: { display: false }, ticks: { maxTicksLimit: 5, callback: function (v) { return wholeMoney.format(v); } } }, y: { grid: { display: false } } },
       plugins: { tooltip: { callbacks: { label: function (c) { return ' ' + money.format(c.parsed.x); } } } } }
   });
   new Chart(document.getElementById('productChart'), {
     type: 'bar',
     data: { labels: <%= prodLabels %>, datasets: [Object.assign({ label: 'Units sold', data: <%= prodValues %> }, bar)] },
     options: { indexAxis: 'y', maintainAspectRatio: false,
-      scales: { x: { beginAtZero: true, grid: grid, ticks: { precision: 0 } },
+      scales: { x: { beginAtZero: true, grid: grid, border: { display: false }, ticks: { precision: 0, maxTicksLimit: 6 } },
                 y: { grid: { display: false }, ticks: { callback: function (v) { var l = this.getLabelForValue(v); return l.length > 26 ? l.slice(0, 25) + '…' : l; } } } },
       plugins: { tooltip: { callbacks: { label: function (c) { return ' ' + c.parsed.x + ' units'; } } } } }
   });
