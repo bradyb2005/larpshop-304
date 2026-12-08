@@ -140,13 +140,17 @@ table.data tfoot td { font-weight: 700; background: #faf7f1; }
 .hero p { color: #ccc; font-size: 1.1rem; }
 .hero img { width: 100%; max-width: 380px; justify-self: center; }
 @media (max-width: 760px) { .hero { grid-template-columns: 1fr; padding: 32px 24px; } .hero h1 { font-size: 2rem; } }
-.cat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.cat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .cat-tile {
-  display: block; padding: 18px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line);
-  text-decoration: none; color: var(--ink); font-weight: 600; box-shadow: var(--shadow);
+  display: block; padding: 18px 20px; border-radius: var(--radius); background: var(--ink); border: 1px solid var(--ink);
+  text-decoration: none; color: #fff; box-shadow: var(--shadow); transition: transform .15s, border-color .15s;
 }
-.cat-tile small { display: block; color: var(--muted); font-weight: normal; }
-.cat-tile:hover { border-color: var(--gold); }
+.cat-tile .cat-name { display: block; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.3rem; white-space: nowrap; }
+.cat-tile small { display: block; color: #aaa; margin-top: 4px; }
+.cat-tile:hover { border-color: var(--gold); color: #fff; transform: translateY(-2px); }
+/* Category name: "Larp" in white, the rest in gold, then the category icon (shop banner and home tiles). */
+.cat-name span, .page-banner h1 span { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cat-icon { width: .85em; height: .85em; margin-left: .3em; vertical-align: -.06em; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 
 /* ---------- product grid & cards ---------- */
@@ -180,10 +184,9 @@ table.data tfoot td { font-weight: 700; background: #faf7f1; }
                     radial-gradient(circle at 75% 120%, rgba(154,116,50,.28), transparent 45%);
 }
 .page-banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--gold-grad); }
-.page-banner .eyebrow { font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-light); font-weight: 600; }
-.page-banner h1 { font-size: 2.6rem; margin: 6px 0 8px; }
-.page-banner h1 span { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page-banner h1 { font-size: 2.6rem; margin: 0 0 8px; }
 .page-banner p { color: #cfcac0; margin: 0; max-width: 560px; font-size: 1.05rem; }
+.page-banner .eyebrow { font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-light); font-weight: 600; }
 .page-banner .banner-stats { display: flex; gap: 28px; margin-top: 20px; flex-wrap: wrap; }
 .page-banner .banner-stats strong { display: block; font-size: 1.4rem; font-family: Georgia, "Times New Roman", serif; color: var(--gold-light); }
 .page-banner .banner-stats small { color: #aaa; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem; }

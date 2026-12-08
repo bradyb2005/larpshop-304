@@ -59,6 +59,7 @@ int count = 0;
 String error = null;
 List<String[]> categories = new ArrayList<>();
 int totalProducts = 0, avgBelieve = 0;   // for the page banner
+String bannerCategory = null, bannerDesc = null;   // set when a valid category is selected
 try (Connection con = getConnection())
 {
     try (PreparedStatement ps = con.prepareStatement(sql))
@@ -74,19 +75,40 @@ try (Connection con = getConnection())
             }
         }
     }
-    if (!partial)
+    // Banner: the selected category (name, description, its own stats) or the whole collection.
+    if (categoryId != null)
     {
-        try (Statement st = con.createStatement();
-             ResultSet rs = st.executeQuery("SELECT categoryId, categoryName FROM category ORDER BY categoryName"))
+        try (PreparedStatement ps = con.prepareStatement(
+                 "SELECT c.categoryName, c.categoryDesc, COUNT(p.productId), COALESCE(AVG(p.believability), 0) "
+               + "FROM category c LEFT JOIN product p ON p.categoryId = c.categoryId "
+               + "WHERE c.categoryId = ? GROUP BY c.categoryName, c.categoryDesc"))
         {
-            while (rs.next())
-                categories.add(new String[] { String.valueOf(rs.getInt(1)), rs.getString(2) });
+            ps.setInt(1, categoryId);
+            try (ResultSet rs = ps.executeQuery())
+            {
+                if (rs.next())
+                {
+                    bannerCategory = rs.getString(1);
+                    bannerDesc = rs.getString(2);
+                    totalProducts = rs.getInt(3);
+                    avgBelieve = rs.getInt(4);
+                }
+            }
         }
+    }
+    if (bannerCategory == null)
+    {
         try (Statement st = con.createStatement();
              ResultSet rs = st.executeQuery("SELECT COUNT(*), COALESCE(AVG(believability), 0) FROM product"))
         {
             if (rs.next()) { totalProducts = rs.getInt(1); avgBelieve = rs.getInt(2); }
         }
+    }
+    try (Statement st = con.createStatement();
+         ResultSet rs = st.executeQuery("SELECT categoryId, categoryName FROM category ORDER BY categoryName"))
+    {
+        while (rs.next())
+            categories.add(new String[] { String.valueOf(rs.getInt(1)), rs.getString(2) });
     }
 }
 catch (SQLException ex)
@@ -112,8 +134,29 @@ else
         results.append("<div class=\"grid\">").append(cards).append("</div>");
 }
 
+// Banner HTML; AJAX filtering (partial=1) gets it too so a category change updates it.
+StringBuilder banner = new StringBuilder("<section class=\"page-banner\">");
+if (bannerCategory != null)
+{
+    banner.append("<h1>").append(categoryTitle(bannerCategory)).append(categoryIcon(bannerCategory)).append("</h1>");
+    if (bannerDesc != null && !bannerDesc.isEmpty())
+        banner.append("<p>").append(escapeHtml(bannerDesc)).append("</p>");
+}
+else
+{
+    banner.append("<div class=\"eyebrow\">The Collection</div>");
+}
+banner.append("<div class=\"banner-stats\">")
+      .append("<div><strong>").append(totalProducts).append("</strong><small>Props</small></div>");
+if (bannerCategory == null)
+    banner.append("<div><strong>").append(categories.size()).append("</strong><small>Categories</small></div>");
+banner.append("<div><strong>").append(avgBelieve).append("%</strong><small>Avg. believability</small></div>")
+      .append("<div><strong>0%</strong><small>Actually real</small></div>")
+      .append("</div></section>");
+
 if (partial)
 {
+    out.print(banner);
     out.print(results);
     return;
 }
@@ -122,21 +165,11 @@ if (partial)
 <html lang="en">
 <head>
 <%@ include file="/WEB-INF/includes/head.jspf" %>
-<title>LarpShop | Shop</title>
+<title>LarpShop | <%= bannerCategory == null ? "Shop" : escapeHtml(bannerCategory) %></title>
 </head>
 <body>
 <%@ include file="/WEB-INF/includes/header.jspf" %>
-<section class="page-banner">
-  <div class="eyebrow">The Collection</div>
-  <h1>Shop <span>flex props</span></h1>
-  <p>Luxury decoys that look the part. Every prop is rated for how believable it is, so you know exactly how hard it will flex.</p>
-  <div class="banner-stats">
-    <div><strong><%= totalProducts %></strong><small>Props</small></div>
-    <div><strong><%= categories.size() %></strong><small>Categories</small></div>
-    <div><strong><%= avgBelieve %>%</strong><small>Avg. believability</small></div>
-    <div><strong>0%</strong><small>Actually real</small></div>
-  </div>
-</section>
+<%= banner %>
 <div class="shop-layout">
   <aside class="filters panel">
     <form id="filter-form" method="get" action="products/listprod.jsp">

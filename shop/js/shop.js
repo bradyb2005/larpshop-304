@@ -183,7 +183,18 @@
       results.classList.add('loading');
       fetch('products/listprod.jsp?' + params.toString(), { credentials: 'same-origin' })
         .then(function (r) { return r.text(); })
-        .then(function (html) { results.innerHTML = html; })
+        .then(function (html) {
+          // The response starts with the page banner (it changes with the category), then the results.
+          var tpl = document.createElement('template');
+          tpl.innerHTML = html;
+          var newBanner = tpl.content.querySelector('.page-banner');
+          var oldBanner = $('.page-banner');
+          if (newBanner) {
+            if (oldBanner) oldBanner.replaceWith(newBanner); else newBanner.remove();
+          }
+          results.innerHTML = '';
+          results.appendChild(tpl.content);
+        })
         .catch(function () { filterForm.submit(); })
         .then(function () { results.classList.remove('loading'); });
     };

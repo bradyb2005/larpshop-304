@@ -35,7 +35,8 @@ try (Connection con = getConnection())
     {
         while (rs.next())
             categoryTiles.append("<a class=\"cat-tile\" href=\"products/listprod.jsp?category=").append(rs.getInt("categoryId"))
-                .append("\">").append(escapeHtml(rs.getString("categoryName")))
+                .append("\"><span class=\"cat-name\">").append(categoryTitle(rs.getString("categoryName")))
+                .append(categoryIcon(rs.getString("categoryName"))).append("</span>")
                 .append("<small>").append(rs.getInt("n")).append(" products</small></a>");
     }
     if (homeCustomerId != null)
