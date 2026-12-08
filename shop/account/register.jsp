@@ -102,7 +102,7 @@ if ("POST".equalsIgnoreCase(request.getMethod()))
   <%= errorList(errors) %>
   <form method="post" action="account/register.jsp" novalidate>
     <%@ include file="/WEB-INF/includes/customerfields.jspf" %>
-    <h3>Sign-in details</h3>
+    <h3>Sign-In Details</h3>
     <div class="form-grid">
       <div class="field full"><label for="userid">User ID <small>(3-20 letters, numbers, _)</small></label>
         <input type="text" id="userid" name="userid" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required autocomplete="username" value="<%= escapeHtml(userid) %>"></div>

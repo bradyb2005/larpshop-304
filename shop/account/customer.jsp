@@ -52,7 +52,7 @@ catch (SQLException ex)
   <div class="kpi"><div class="kpi-label">Items in cart</div><div class="kpi-value"><%= cartCount(session) %></div></div>
 </div>
 <div class="panel">
-  <h2 style="margin-top:0">Your details</h2>
+  <h2 style="margin-top:0">Your Details</h2>
   <table class="data" style="box-shadow:none">
     <% for (String[] l : labels) { %><tr><th><%= l[1] %></th><td><%= escapeHtml(info.get(l[0])) %></td></tr><% } %>
   </table>

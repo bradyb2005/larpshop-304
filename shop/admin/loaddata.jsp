@@ -99,7 +99,7 @@ try (Connection con = getConnection();
 {
     if (rst.next())
     {
-        out.println("<h3>Database connection successful.</h3>");
+        out.println("<h3>Database Connection Successful</h3>");
         out.println("<p>Customers: " + rst.getInt("customers") + "</p>");
         out.println("<p>Products: " + rst.getInt("products") + "</p>");
         out.println("<p>Orders: " + rst.getInt("orders") + "</p>");

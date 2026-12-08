@@ -172,13 +172,13 @@ session.removeAttribute("reviewDraft");
 </div>
 
 <section id="reviews">
-  <h2>Customer reviews</h2>
+  <h2>Customer Reviews</h2>
   <div class="product-layout">
     <div class="panel">
       <% if (reviewCount == 0) { %><p class="muted">Nobody has reviewed this yet.</p><% } else { %><%= reviewsHtml %><% } %>
     </div>
     <div class="panel">
-      <h3 style="margin-top:0">Write a review</h3>
+      <h3 style="margin-top:0">Write A Review</h3>
       <% if (customerId == null) { %>
         <p><a href="account/login.jsp">Log in</a> to review products you have purchased.</p>
       <% } else if (hasReviewed) { %>
@@ -211,7 +211,7 @@ session.removeAttribute("reviewDraft");
 </section>
 
 <% if (!related.isEmpty()) { %>
-<h2>Customers who bought this also bought</h2>
+<h2>Customers Who Bought This Also Bought</h2>
 <div class="grid"><%= related %></div>
 <% } %>
 <% } %>

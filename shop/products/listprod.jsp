@@ -180,10 +180,11 @@ if (partial)
       </div>
       <div class="field">
         <label for="category">Category</label>
-        <select id="category" name="category">
-          <option value="">All categories</option>
+        <%-- Same icon dropdown as the admin product form (select[data-icon-select] in shop.js). --%>
+        <select id="category" name="category" data-icon-select>
+          <option value="" data-icon="<%= escapeHtml("<svg class=\"cat-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>") %>">All categories</option>
           <% for (String[] c : categories) { %>
-          <option value="<%= c[0] %>" <%= c[0].equals(String.valueOf(categoryId)) ? "selected" : "" %>><%= escapeHtml(c[1]) %></option>
+          <option value="<%= c[0] %>" data-icon="<%= escapeHtml(categoryIconFlat(c[1])) %>" <%= c[0].equals(String.valueOf(categoryId)) ? "selected" : "" %>><%= escapeHtml(c[1]) %></option>
           <% } %>
         </select>
       </div>

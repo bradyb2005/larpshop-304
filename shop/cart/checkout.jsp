@@ -68,7 +68,7 @@ if (form == null)
 <%= errorList(errors) %>
 <form method="post" action="cart/order.jsp" class="checkout-layout" autocomplete="on">
   <div class="panel">
-    <h2 style="margin-top:0">Shipping address</h2>
+    <h2 style="margin-top:0">Shipping Address</h2>
     <div class="form-grid">
       <div class="field full"><label for="shipAddress">Street address</label>
         <input type="text" id="shipAddress" name="shipAddress" maxlength="50" required autocomplete="street-address" value="<%= escapeHtml(form.get("shipAddress")) %>"></div>
@@ -84,7 +84,7 @@ if (form == null)
   </div>
 
   <div class="panel">
-    <h2 style="margin-top:0">Order summary</h2>
+    <h2 style="margin-top:0">Order Summary</h2>
     <table class="data" style="box-shadow:none">
       <% for (ArrayList<Object> item : cart.values()) {
            BigDecimal price = new BigDecimal(item.get(2).toString());

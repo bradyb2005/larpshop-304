@@ -105,7 +105,7 @@ else
   <%= errorList(errors) %>
   <form method="post" action="account/editaccount.jsp" novalidate>
     <%@ include file="/WEB-INF/includes/customerfields.jspf" %>
-    <h3>Change password <small class="muted">(leave blank to keep your current password)</small></h3>
+    <h3>Change Password <small class="muted">(leave blank to keep your current password)</small></h3>
     <div class="form-grid">
       <div class="field full"><label for="currentPassword">Current password</label>
         <input type="password" id="currentPassword" name="currentPassword" maxlength="30" autocomplete="current-password"></div>

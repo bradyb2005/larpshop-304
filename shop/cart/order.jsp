@@ -165,7 +165,7 @@ cart.clear();
     </tbody>
     <tfoot><tr><td colspan="3" class="right">Order Total</td><td class="num"><%= money(total) %></td></tr></tfoot>
   </table>
-  <h3>Shipping to</h3>
+  <h3>Shipping To</h3>
   <p><%= escapeHtml(form.get("shipAddress")) %><br><%= escapeHtml(form.get("shipCity")) %>, <%= escapeHtml(form.get("shipState")) %> <%= escapeHtml(form.get("shipPostal")) %><br><%= escapeHtml(form.get("shipCountry")) %></p>
   <p><a class="btn" href="account/profile.jsp">View my orders</a> <a class="btn btn-outline" href="products/listprod.jsp">Keep shopping</a></p>
 </div>

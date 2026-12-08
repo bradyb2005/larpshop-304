@@ -402,7 +402,7 @@ private BigDecimal productPrice(Connection con, int productId) throws SQLExcepti
 
 <% if (whFilter != null) { %>
 <form method="post" action="admin/inventory.jsp" class="panel" style="margin-top:24px;max-width:820px">
-    <h3 style="margin-top:0">Stock a product in <%= escapeHtml(whName) %></h3>
+    <h3 style="margin-top:0">Stock A Product In <%= escapeHtml(whName) %></h3>
     <input type="hidden" name="action" value="add">
     <input type="hidden" name="warehouseId" value="<%= whFilter %>">
     <input type="hidden" name="back" value="<%= escapeHtml(back) %>">

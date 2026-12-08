@@ -59,11 +59,11 @@ catch (SQLException ex)
 }
 %>
 
-<h2>Shop by category</h2>
+<h2>Shop By Category</h2>
 <div class="cat-tiles"><%= categoryTiles %></div>
 
 <div class="section-head">
-  <h2><%= personalized ? "Recommended for you" : "Best sellers" %></h2>
+  <h2><%= personalized ? "Recommended For You" : "Best Sellers" %></h2>
   <a href="products/listprod.jsp?sort=popular">See all &rarr;</a>
 </div>
 <% if (personalized) { %>

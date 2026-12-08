@@ -125,7 +125,7 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
 <div class="dash">
   <section class="panel dash-panel">
     <div class="dash-head">
-      <h2>Sales by day</h2>
+      <h2>Sales By Day</h2>
       <div class="seg" role="group" aria-label="Show sales as">
         <button type="button" class="seg-btn" data-show="sales-chart" aria-pressed="true">Chart</button>
         <button type="button" class="seg-btn" data-show="sales-table" aria-pressed="false">Table</button>
@@ -148,7 +148,7 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
 
   <section class="panel dash-panel">
     <div class="dash-head">
-      <h2>Low stock</h2>
+      <h2>Low Stock</h2>
       <a class="dash-more" href="admin/inventory.jsp?low=1">Inventory &rarr;</a>
     </div>
     <% if (lowStock.isEmpty()) { %>
@@ -164,12 +164,12 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
   </section>
 
   <section class="panel dash-panel">
-    <h2>Revenue by category</h2>
+    <h2>Revenue By Category</h2>
     <div class="chart-box short"><canvas id="categoryChart" aria-label="Bar chart of revenue per product category" role="img"></canvas></div>
   </section>
 
   <section class="panel dash-panel">
-    <h2>Top products by units sold</h2>
+    <h2>Top Products By Units Sold</h2>
     <div class="chart-box short"><canvas id="productChart" aria-label="Bar chart of units sold for the top products" role="img"></canvas></div>
   </section>
 </div>
