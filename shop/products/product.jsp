@@ -12,6 +12,7 @@ if (productId == null || productId <= 0)
 Integer customerId = sessionCustomerId(session);
 
 String name = null, desc = null, imageUrl = null, category = null;
+int categoryId = 0;
 BigDecimal price = null;
 int believability = 0, stock = 0, reviewCount = 0;
 boolean hasBelievability = false, hasDatabaseImage = false;
@@ -23,7 +24,7 @@ String dbError = null;
 
 try (Connection con = getConnection())
 {
-    String sql = "SELECT p.productName, p.productPrice, p.productDesc, p.productImageURL, c.categoryName, p.believability, "
+    String sql = "SELECT p.productName, p.productPrice, p.productDesc, p.productImageURL, p.categoryId, c.categoryName, p.believability, "
         + "(SELECT COALESCE(SUM(quantity), 0) FROM productinventory WHERE productId = p.productId) AS stock, "
         + "CASE WHEN p.productImage IS NULL THEN 0 ELSE 1 END AS hasDbImage "
         + "FROM product p LEFT JOIN category c ON c.categoryId = p.categoryId WHERE p.productId = ?";
@@ -39,6 +40,7 @@ try (Connection con = getConnection())
                 desc = rs.getString("productDesc");
                 imageUrl = existingImage(rs.getString("productImageURL"));
                 category = rs.getString("categoryName");
+                categoryId = rs.getInt("categoryId");
                 believability = rs.getInt("believability");
                 hasBelievability = !rs.wasNull();
                 stock = rs.getInt("stock");
@@ -121,7 +123,7 @@ session.removeAttribute("reviewDraft");
 <div class="flash flash-error"><%= escapeHtml(dbError) %></div>
 <% } else { %>
 <p class="muted"><a href="products/listprod.jsp">Shop</a> &rsaquo;
-  <% if (category != null) { %><%= escapeHtml(category) %> &rsaquo; <% } %><%= escapeHtml(name) %></p>
+  <% if (category != null) { %><a href="products/listprod.jsp?category=<%= categoryId %>"><%= escapeHtml(category) %></a> &rsaquo; <% } %><%= escapeHtml(name) %></p>
 
 <div class="product-layout">
   <div>
@@ -141,7 +143,10 @@ session.removeAttribute("reviewDraft");
   </div>
 
   <div class="product-info">
-    <% if (category != null) { %><div class="card-cat"><%= escapeHtml(category) %></div><% } %>
+    <div class="product-topline">
+      <% if (category != null) { %><a class="card-cat" href="products/listprod.jsp?category=<%= categoryId %>"><%= escapeHtml(category) %></a><% } %>
+      <% if (sessionIsAdmin(session)) { %><a class="btn btn-sm btn-outline" href="admin/productform.jsp?id=<%= productId %>&amp;from=product">Edit product</a><% } %>
+    </div>
     <h1><%= escapeHtml(name) %></h1>
     <div class="rating">
       <% if (reviewCount > 0) { %>

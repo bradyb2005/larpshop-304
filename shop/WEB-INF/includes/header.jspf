@@ -13,6 +13,7 @@ int hdrCartCount = cartCount(session);
       <div id="suggest-box" class="suggest" role="listbox" hidden></div>
     </form>
     <button class="nav-toggle" type="button" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button>
+    <div class="header-right">
     <nav class="main-nav">
       <a href="products/listprod.jsp">Shop</a>
       <% if (hdrUser == null) { %>
@@ -26,10 +27,11 @@ int hdrCartCount = cartCount(session);
       <% } %>
       <a href="cart/showcart.jsp" class="cart-link">Cart <span id="cart-count" class="badge"><%= hdrCartCount %></span></a>
     </nav>
+    <% if (hdrUser != null) { %>
+    <div class="signed-in">Signed in as <strong><%= escapeHtml(hdrUser) %></strong><%= hdrAdmin ? " &middot; Administrator" : "" %></div>
+    <% } %>
+    </div>
   </div>
-  <% if (hdrUser != null) { %>
-  <div class="signed-in wrap">Signed in as <strong><%= escapeHtml(hdrUser) %></strong><%= hdrAdmin ? " &middot; Administrator" : "" %></div>
-  <% } %>
 </header>
 <main class="wrap">
 <%= takeFlash(session) %>

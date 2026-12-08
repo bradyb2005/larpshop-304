@@ -9,7 +9,7 @@ int orderCount = 0, customerCount = 0, pendingCount = 0;
 List<String[]> daily = new ArrayList<>();          // date, total, orders
 List<String[]> byCategory = new ArrayList<>();     // name, revenue
 List<String[]> topProducts = new ArrayList<>();    // name, units
-List<String[]> lowStock = new ArrayList<>();       // id, name, stock
+List<String[]> lowStock = new ArrayList<>();       // id, name, stock, category
 String error = null;
 
 try (Connection con = getConnection(); Statement st = con.createStatement())
@@ -49,12 +49,13 @@ try (Connection con = getConnection(); Statement st = con.createStatement())
             topProducts.add(new String[] { rs.getString(1), String.valueOf(rs.getInt(2)) });
     }
     try (ResultSet rs = st.executeQuery(
-             "SELECT p.productId, p.productName, COALESCE(SUM(pi.quantity), 0) AS stock FROM product p "
-           + "LEFT JOIN productinventory pi ON pi.productId = p.productId GROUP BY p.productId, p.productName "
+             "SELECT p.productId, p.productName, COALESCE(SUM(pi.quantity), 0) AS stock, c.categoryName FROM product p "
+           + "LEFT JOIN category c ON c.categoryId = p.categoryId "
+           + "LEFT JOIN productinventory pi ON pi.productId = p.productId GROUP BY p.productId, p.productName, c.categoryName "
            + "HAVING COALESCE(SUM(pi.quantity), 0) <= 3 ORDER BY stock, p.productName"))
     {
         while (rs.next())
-            lowStock.add(new String[] { String.valueOf(rs.getInt(1)), rs.getString(2), String.valueOf(rs.getInt(3)) });
+            lowStock.add(new String[] { String.valueOf(rs.getInt(1)), rs.getString(2), String.valueOf(rs.getInt(3)), rs.getString(4) });
     }
 }
 catch (SQLException ex)
@@ -128,7 +129,7 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
 <div class="product-layout" style="margin-top:20px">
   <div>
     <h2>Administrator Sales Report By Day</h2>
-    <table class="data">
+    <table class="data" data-sortable>
       <thead><tr><th>Date</th><th class="num">Orders</th><th class="num">Total Sales</th></tr></thead>
       <tbody>
       <% for (String[] d : daily) { %>
@@ -140,11 +141,11 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
   </div>
   <div>
     <h2>Low stock (3 or fewer)</h2>
-    <table class="data">
+    <table class="data" data-sortable>
       <thead><tr><th>Product</th><th class="num">Units on hand</th></tr></thead>
       <tbody>
       <% for (String[] l : lowStock) { %>
-        <tr class="low-row"><td><a href="admin/inventory.jsp?productId=<%= l[0] %>"><%= escapeHtml(l[1]) %></a></td><td class="num"><%= l[2] %></td></tr>
+        <tr class="low-row"><td data-sort="<%= escapeHtml(l[1]) %>"><span class="with-icon"><%= rowIcon(l[3]) %><a href="admin/inventory.jsp?productId=<%= l[0] %>"><%= escapeHtml(l[1]) %></a></span></td><td class="num"><%= l[2] %></td></tr>
       <% } %>
       <% if (lowStock.isEmpty()) { %><tr><td colspan="2">Everything is well stocked.</td></tr><% } %>
       </tbody>

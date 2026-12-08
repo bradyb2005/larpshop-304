@@ -268,6 +268,37 @@ private String categoryIcon(String categoryName)
          + "</linearGradient></defs>" + paths + "</svg>";
 }
 
+/** The category's icon in one flat colour (CSS currentColor), for lists that repeat a category. */
+private String categoryIconFlat(String categoryName)
+{
+    String paths = categoryName == null ? null : CATEGORY_ICONS.get(categoryName.toLowerCase());
+    if (paths == null)
+        return "";
+    return "<svg class=\"cat-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\">" + paths + "</svg>";
+}
+
+/** Small dark badge with the category's icon, placed before a product name in tables. "" if no icon. */
+private String rowIcon(String categoryName)
+{
+    String icon = categoryIconFlat(categoryName);
+    if (icon.isEmpty())
+        return "";
+    return "<span class=\"row-icon\" title=\"" + escapeHtml(categoryName) + "\">" + icon + "</span>";
+}
+
+/** productId -> category name for every product, so a page can show category icons beside product names. */
+private Map<Integer, String> productCategories(Connection con) throws SQLException
+{
+    Map<Integer, String> map = new HashMap<>();
+    try (Statement st = con.createStatement();
+         ResultSet rs = st.executeQuery("SELECT p.productId, c.categoryName FROM product p JOIN category c ON c.categoryId = p.categoryId"))
+    {
+        while (rs.next())
+            map.put(rs.getInt(1), rs.getString(2));
+    }
+    return map;
+}
+
 /** Category name with "Larp" plain and the rest in a gold span: LarpIQ -> Larp<span>IQ</span>. */
 private String categoryTitle(String categoryName)
 {
@@ -291,6 +322,13 @@ private static final String PRODUCT_JOINS =
   + "           FROM review GROUP BY productId) r ON r.productId = p.productId "
   + "LEFT JOIN (SELECT productId, SUM(quantity) AS sold FROM orderproduct GROUP BY productId) s ON s.productId = p.productId "
   + "LEFT JOIN (SELECT productId, SUM(quantity) AS stock FROM productinventory GROUP BY productId) inv ON inv.productId = p.productId ";
+
+/** File's last-modified time, added to CSS/JS links so browsers fetch a fresh copy after every change. */
+private long assetVersion(jakarta.servlet.ServletContext app, String path)
+{
+    String real = app.getRealPath(path);
+    return real == null ? 0 : new java.io.File(real).lastModified();
+}
 
 /** Returns the image path if the file exists in the web app, otherwise null. */
 private String existingImage(String imageUrl)
@@ -332,6 +370,7 @@ private String renderProductCard(ResultSet rs) throws SQLException
     int id = rs.getInt("productId");
     String name = rs.getString("productName");
     String category = rs.getString("categoryName");
+    int categoryId = rs.getInt("categoryId");
     BigDecimal price = rs.getBigDecimal("productPrice");
     int believability = rs.getInt("believability");
     boolean hasBelievability = !rs.wasNull();
@@ -350,7 +389,8 @@ private String renderProductCard(ResultSet rs) throws SQLException
         sb.append("<span class=\"no-img\">Photo coming soon</span>");
     sb.append("</a><div class=\"card-body\">");
     if (category != null)
-        sb.append("<div class=\"card-cat\">").append(escapeHtml(category)).append("</div>");
+        sb.append("<a class=\"card-cat\" href=\"products/listprod.jsp?category=").append(categoryId).append("\">")
+          .append(escapeHtml(category)).append("</a>");
     sb.append("<a class=\"card-title\" href=\"products/product.jsp?id=").append(id).append("\">").append(escapeHtml(name)).append("</a>");
     sb.append("<div class=\"rating\">");
     if (hasRating)

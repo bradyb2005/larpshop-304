@@ -51,6 +51,74 @@
     });
   }
 
+  // ---------- site header height, for things that stick just below it (CSS var --header-h) ----------
+  var siteHeader = $('.site-header');
+  if (siteHeader) {
+    var setHeaderH = function () { document.documentElement.style.setProperty('--header-h', siteHeader.offsetHeight + 'px'); };
+    setHeaderH();
+    window.addEventListener('resize', setHeaderH);
+  }
+
+  // ---------- sortable tables: <table data-sortable>; click a heading to sort, click again to reverse ----------
+  // A cell's data-sort attribute (or an input's value) is used before its text. Rows with class "attached"
+  // (e.g. an order's item details) move with the row above them. Headings with no text are not sortable.
+  $all('table[data-sortable]').forEach(function (table) {
+    var tbody = table.tBodies[0];
+    var headRow = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+    if (!tbody || !headRow) return;
+    var colOf = [], c = 0;   // heading index -> cell index (headings can span columns)
+    Array.prototype.forEach.call(headRow.cells, function (th, i) { colOf[i] = c; c += th.colSpan || 1; });
+    var valueOf = function (row, col) {
+      var cell = row.cells[col];
+      if (!cell) return '';
+      if (cell.hasAttribute('data-sort')) return cell.getAttribute('data-sort');
+      var input = cell.querySelector('input:not([type=hidden]), select');
+      return (input ? input.value : cell.textContent).trim();
+    };
+    var asNumber = function (v) {
+      var t = String(v).replace(/[$,%#\s]/g, '');
+      return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : null;
+    };
+    Array.prototype.forEach.call(headRow.cells, function (th, i) {
+      if (!th.textContent.trim() || th.hasAttribute('data-nosort')) return;
+      th.classList.add('sortable');
+      th.tabIndex = 0;
+      th.setAttribute('aria-sort', 'none');
+      var sort = function () {
+        var dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        Array.prototype.forEach.call(headRow.cells, function (h) { if (h.classList.contains('sortable')) h.setAttribute('aria-sort', 'none'); });
+        th.setAttribute('aria-sort', dir);
+        var col = colOf[i], groups = [], rest = [];
+        Array.prototype.forEach.call(tbody.rows, function (row) {
+          if (row.classList.contains('attached') && groups.length) groups[groups.length - 1].rows.push(row);
+          else if (row.cells.length === 1 && row.cells[0].colSpan > 1) rest.push(row);   // "nothing found" style rows
+          else groups.push({ rows: [row], key: valueOf(row, col) });
+        });
+        var sign = dir === 'ascending' ? 1 : -1;
+        groups.sort(function (a, b) {
+          var na = asNumber(a.key), nb = asNumber(b.key);
+          if (na !== null && nb !== null) return (na - nb) * sign;
+          return a.key.localeCompare(b.key, undefined, { numeric: true, sensitivity: 'base' }) * sign;
+        });
+        groups.forEach(function (g) { g.rows.forEach(function (r) { tbody.appendChild(r); }); });
+        rest.forEach(function (r) { tbody.appendChild(r); });
+      };
+      th.addEventListener('click', function (e) { if (e.target.closest('a')) return; sort(); if (e.detail) th.blur(); });   // links in headings just navigate   // no focus ring after a mouse click
+      th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sort(); } });
+      if (th.hasAttribute('data-default-sort')) sort();   // th[data-default-sort]: table starts sorted ascending by this column
+    });
+  });
+
+  // ---------- show/hide a table row from a button: <button data-toggle-row="rowId"> ----------
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-toggle-row]');
+    if (!btn) return;
+    var row = document.getElementById(btn.getAttribute('data-toggle-row'));
+    if (!row) return;
+    row.hidden = !row.hidden;
+    btn.setAttribute('aria-expanded', String(!row.hidden));
+  });
+
   // ---------- confirm dialogs on destructive forms and links (e.g. Log Out) ----------
   document.addEventListener('submit', function (e) {
     var form = e.target;
@@ -211,6 +279,167 @@
     var rangeOut = $('#minBelieveOut');
     if (range && rangeOut) range.addEventListener('input', function () { rangeOut.textContent = range.value + '%'; });
   }
+
+  // ---------- searchable dropdowns: <select data-searchable> becomes a type-to-search box ----------
+  // The <select> stays in the form (hidden) and holds the chosen value; without JS it is a normal dropdown.
+  $all('select[data-searchable]').forEach(function (select) {
+    var items = [];   // { value, text, group }
+    $all('option', select).forEach(function (o) {
+      items.push({ value: o.value, text: o.textContent, group: o.parentNode.tagName === 'OPTGROUP' ? o.parentNode.label : '' });
+    });
+    var emptyItem = items.filter(function (it) { return it.value === ''; })[0];   // e.g. "All products"
+    var choices = items.filter(function (it) { return it.value !== ''; });
+    var mustChoose = select.required;
+    select.required = false;   // a hidden control can't show the browser's "required" bubble; the text box does it
+
+    var wrap = document.createElement('div');
+    wrap.className = 'combo';
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.placeholder = select.getAttribute('data-searchable') || 'Type to search';
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-expanded', 'false');
+    if (select.id) { input.id = select.id; select.removeAttribute('id'); }   // keeps the <label for> working
+    var list = document.createElement('div');
+    list.className = 'combo-list';
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(input);
+    wrap.appendChild(list);
+    wrap.appendChild(select);
+    select.hidden = true;
+
+    if (mustChoose) select.selectedIndex = -1;   // start empty instead of silently picking the first product
+    var chosen = function () { return items.filter(function (it) { return it.value === select.value && select.selectedIndex >= 0; })[0]; };
+    var showChosen = function () { var c = chosen(); input.value = c && c.value !== '' ? c.text : ''; };
+    var validate = function () { input.setCustomValidity(mustChoose && !select.value ? 'Choose a product from the list.' : ''); };
+    showChosen();
+    validate();
+
+    var active = -1, shown = [];
+    var close = function () { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; };
+    var mark = function (i) {
+      $all('.combo-option', list).forEach(function (el, j) { el.classList.toggle('active', j === i); });
+      active = i;
+      var el = $all('.combo-option', list)[i];
+      if (el) el.scrollIntoView({ block: 'nearest' });
+    };
+    var pick = function (it) {
+      if (it) { select.value = it.value; } else if (emptyItem) { select.value = ''; } else { select.selectedIndex = -1; }
+      showChosen();
+      validate();
+      close();
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    var render = function (showAll) {
+      var q = showAll ? '' : input.value.trim().toLowerCase();
+      shown = choices.filter(function (it) { return !q || (it.text + ' ' + it.group).toLowerCase().indexOf(q) >= 0; });
+      list.innerHTML = '';
+      if (!shown.length) {
+        list.innerHTML = '<div class="combo-empty">No products match</div>';
+      }
+      var group = null;
+      shown.forEach(function (it, i) {
+        if (it.group !== group) {
+          group = it.group;
+          if (group) { var h = document.createElement('div'); h.className = 'combo-group'; h.textContent = group; list.appendChild(h); }
+        }
+        var el = document.createElement('div');
+        el.className = 'combo-option';
+        el.setAttribute('role', 'option');
+        el.textContent = it.text;
+        el.addEventListener('mousedown', function (e) { e.preventDefault(); pick(it); });
+        list.appendChild(el);
+      });
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      mark(q && shown.length ? 0 : -1);
+    };
+
+    input.addEventListener('input', function () {
+      if (!input.value.trim()) pick(null); else { select.selectedIndex = emptyItem ? 0 : -1; if (emptyItem) select.value = ''; validate(); }
+      render();
+    });
+    input.addEventListener('focus', function () { input.select(); render(true); });   // full list until you type
+    input.addEventListener('keydown', function (e) {
+      if (list.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { render(true); e.preventDefault(); return; }
+      if (e.key === 'ArrowDown') { mark(Math.min(active + 1, shown.length - 1)); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { mark(Math.max(active - 1, 0)); e.preventDefault(); }
+      else if (e.key === 'Enter' && !list.hidden) { if (active >= 0) { pick(shown[active]); e.preventDefault(); } }
+      else if (e.key === 'Escape') { showChosen(); close(); }
+    });
+    input.addEventListener('blur', function () {
+      // Leaving the box: keep a real choice (or none), never half-typed text.
+      if (!list.hidden && shown.length === 1 && input.value.trim()) pick(shown[0]); else { showChosen(); close(); }
+    });
+  });
+
+  // ---------- icon dropdowns: <select data-icon-select>, each <option data-icon="<svg>"> ----------
+  // A button shows the chosen option with its icon; the hidden <select> keeps the value. Without JS it is a normal dropdown.
+  $all('select[data-icon-select]').forEach(function (select) {
+    var wrap = document.createElement('div');
+    wrap.className = 'combo icon-select';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'icon-select-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    if (select.id) { btn.id = select.id; select.removeAttribute('id'); }   // keeps the <label for> working
+    var list = document.createElement('div');
+    list.className = 'combo-list';
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(btn);
+    wrap.appendChild(list);
+    wrap.appendChild(select);
+    select.hidden = true;
+
+    var label = function (o) {
+      var icon = o.getAttribute('data-icon');
+      return (icon ? '<span class="row-icon">' + icon + '</span>' : '') + '<span></span>';
+    };
+    var fill = function (el, o) { el.innerHTML = label(o); el.lastChild.textContent = o.textContent; };
+    var opts = $all('option', select), active = -1;
+    var els = opts.map(function (o, i) {
+      var el = document.createElement('div');
+      el.className = 'combo-option';
+      el.setAttribute('role', 'option');
+      fill(el, o);
+      el.addEventListener('mousedown', function (e) { e.preventDefault(); pick(i); });
+      list.appendChild(el);
+      return el;
+    });
+    var show = function () {
+      var o = opts[select.selectedIndex];
+      if (o) fill(btn, o); else btn.textContent = 'Choose…';
+      els.forEach(function (el, i) { el.setAttribute('aria-selected', i === select.selectedIndex ? 'true' : 'false'); });
+    };
+    var mark = function (i) { active = i; els.forEach(function (el, j) { el.classList.toggle('active', j === i); }); if (els[i]) els[i].scrollIntoView({ block: 'nearest' }); };
+    var open = function () { list.hidden = false; btn.setAttribute('aria-expanded', 'true'); mark(Math.max(select.selectedIndex, 0)); };
+    var close = function () { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    var pick = function (i) {
+      select.selectedIndex = i;
+      show();
+      close();
+      btn.focus();
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    show();
+    btn.addEventListener('click', function () { if (list.hidden) open(); else close(); });
+    btn.addEventListener('blur', close);
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) { open(); return; }
+        mark(e.key === 'ArrowDown' ? Math.min(active + 1, els.length - 1) : Math.max(active - 1, 0));
+      }
+      else if ((e.key === 'Enter' || e.key === ' ') && !list.hidden) { e.preventDefault(); if (active >= 0) pick(active); }
+      else if (e.key === 'Escape') close();
+    });
+  });
 
   // ---------- review form: live character counter ----------
   $all('textarea[data-counter]').forEach(function (ta) {

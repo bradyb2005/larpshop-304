@@ -43,7 +43,7 @@ if (!errors.isEmpty())
 // ----- place the order -----
 int orderId = 0;
 BigDecimal total = BigDecimal.ZERO;
-List<Object[]> lines = new ArrayList<>();   // name, qty, price, subtotal
+List<Object[]> lines = new ArrayList<>();   // name, qty, price, subtotal, category
 String failure = null;
 
 try (Connection con = getConnection())
@@ -73,7 +73,9 @@ try (Connection con = getConnection())
         }
 
         // Order lines, priced from the database at the moment of purchase
-        try (PreparedStatement priceStmt = con.prepareStatement("SELECT productName, productPrice FROM product WHERE productId = ?");
+        try (PreparedStatement priceStmt = con.prepareStatement(
+                 "SELECT p.productName, p.productPrice, c.categoryName FROM product p "
+               + "LEFT JOIN category c ON c.categoryId = p.categoryId WHERE p.productId = ?");
              PreparedStatement lineStmt = con.prepareStatement(
                  "INSERT INTO orderproduct (orderId, productId, quantity, price) VALUES (?, ?, ?, ?)"))
         {
@@ -84,7 +86,7 @@ try (Connection con = getConnection())
                 if (qty < 1 || qty > 99)
                     throw new IllegalStateException("Invalid quantity for " + item.get(1) + ".");
                 priceStmt.setInt(1, productId);
-                String name;
+                String name, category;
                 BigDecimal price;
                 try (ResultSet rs = priceStmt.executeQuery())
                 {
@@ -92,6 +94,7 @@ try (Connection con = getConnection())
                         throw new IllegalStateException(item.get(1) + " is no longer available. Remove it from your cart.");
                     name = rs.getString(1);
                     price = rs.getBigDecimal(2);
+                    category = rs.getString(3);
                 }
                 lineStmt.setInt(1, orderId);
                 lineStmt.setInt(2, productId);
@@ -100,7 +103,7 @@ try (Connection con = getConnection())
                 lineStmt.executeUpdate();
                 BigDecimal subtotal = price.multiply(BigDecimal.valueOf(qty));
                 total = total.add(subtotal);
-                lines.add(new Object[] { name, qty, price, subtotal });
+                lines.add(new Object[] { name, qty, price, subtotal, category });
             }
         }
 
@@ -157,7 +160,7 @@ cart.clear();
     <thead><tr><th>Product</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead>
     <tbody>
     <% for (Object[] l : lines) { %>
-      <tr><td><%= escapeHtml(l[0]) %></td><td class="num"><%= l[1] %></td><td class="num"><%= money((BigDecimal) l[2]) %></td><td class="num"><%= money((BigDecimal) l[3]) %></td></tr>
+      <tr><td><span class="with-icon"><%= rowIcon((String) l[4]) %><%= escapeHtml(l[0]) %></span></td><td class="num"><%= l[1] %></td><td class="num"><%= money((BigDecimal) l[2]) %></td><td class="num"><%= money((BigDecimal) l[3]) %></td></tr>
     <% } %>
     </tbody>
     <tfoot><tr><td colspan="3" class="right">Order Total</td><td class="num"><%= money(total) %></td></tr></tfoot>
