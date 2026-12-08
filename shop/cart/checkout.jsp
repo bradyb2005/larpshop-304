@@ -20,6 +20,16 @@ List<String> errors = (List<String>) session.getAttribute("checkoutErrors");
 session.removeAttribute("checkoutForm");
 session.removeAttribute("checkoutErrors");
 
+Map<Integer, String> categories = new HashMap<>();   // for the category icons in the order summary
+try (Connection con = getConnection())
+{
+    categories = productCategories(con);
+}
+catch (SQLException ex)
+{
+    log("Unable to load product categories", ex);
+}
+
 if (form == null)
 {
     form = new HashMap<>();
@@ -79,7 +89,7 @@ if (form == null)
       <% for (ArrayList<Object> item : cart.values()) {
            BigDecimal price = new BigDecimal(item.get(2).toString());
            int qty = (Integer) item.get(3); %>
-      <tr><td><%= escapeHtml(item.get(1)) %> &times; <%= qty %></td><td class="num"><%= money(price.multiply(BigDecimal.valueOf(qty))) %></td></tr>
+      <tr><td><span class="with-icon"><%= rowIcon(categories.get(Integer.parseInt(item.get(0).toString()))) %><%= escapeHtml(item.get(1)) %> &times; <%= qty %></span></td><td class="num"><%= money(price.multiply(BigDecimal.valueOf(qty))) %></td></tr>
       <% } %>
       <tfoot><tr><td>Total</td><td class="num"><%= money(cartTotal(session)) %></td></tr></tfoot>
     </table>

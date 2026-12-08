@@ -1,10 +1,17 @@
 </main>
 <footer class="site-footer">
-  <div class="wrap">
-    <img src="img/logos/larpshop-navbar-white.svg" alt="LarpShop" height="22">
-    <p>Look rich. Spend less. Own nothing real. &middot; COSC 304 Group 63</p>
-    <p><a href="products/listprod.jsp">Shop</a> &middot; <a href="cart/showcart.jsp">Cart</a> &middot; <a href="account/customer.jsp">Account</a></p>
+  <div class="wrap footer-inner">
+    <div>
+      <img src="img/logos/larpshop-navbar-white.svg" alt="LarpShop" height="22">
+      <p>Look rich. Spend less.</p>
+      <p><a href="products/listprod.jsp">Shop</a> &middot; <a href="cart/showcart.jsp">Cart</a> &middot; <a href="account/customer.jsp">Account</a></p>
+    </div>
+    <div class="footer-credits">
+      <p><strong>COSC 304 Group 63</strong></p>
+      <p>Brady Bracken &middot; <a href="mailto:bradyryanbracken@gmail.com">bradyryanbracken@gmail.com</a></p>
+      <p>Harrison Kayihura &middot; <a href="mailto:harrisonkayihura@gmail.com">harrisonkayihura@gmail.com</a></p>
+    </div>
   </div>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="js/shop.js"></script>
+<script src="js/shop.js?v=<%= assetVersion(application, "/js/shop.js") %>"></script>

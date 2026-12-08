@@ -8,6 +8,8 @@ String adminPage = "products";
 request.setCharacterEncoding("UTF-8");
 Integer productId = parseIntOrNull(param(request, "id"));
 boolean editing = productId != null;
+boolean fromProductPage = editing && "product".equals(param(request, "from"));   // opened from the shop's product page
+String backUrl = fromProductPage ? "products/product.jsp?id=" + productId : "admin/products.jsp";
 Map<String, String> form = new HashMap<>();
 List<String> errors = new ArrayList<>();
 
@@ -45,6 +47,31 @@ catch (SQLException ex)
 
 if ("POST".equalsIgnoreCase(request.getMethod()))
 {
+    // Optional image upload (multipart; limits are set in WEB-INF/web.xml).
+    jakarta.servlet.http.Part upload = null;
+    String uploadExt = null;
+    try
+    {
+        upload = request.getPart("imageFile");
+        if (upload != null && upload.getSize() == 0) upload = null;
+    }
+    catch (Exception ex)   // too large, or not a multipart request
+    {
+        errors.add("The image could not be uploaded. Images must be 5 MB or smaller.");
+    }
+    if (upload != null)
+    {
+        String fileName = upload.getSubmittedFileName() == null ? "" : upload.getSubmittedFileName();
+        int dot = fileName.lastIndexOf('.');
+        uploadExt = dot < 0 ? "" : fileName.substring(dot + 1).toLowerCase();
+        if (uploadExt.equals("jpg")) uploadExt = "jpeg";
+        String type = upload.getContentType() == null ? "" : upload.getContentType();
+        if (upload.getSize() > 5L * 1024 * 1024)
+            errors.add("The image must be 5 MB or smaller.");
+        else if (!uploadExt.matches("jpeg|png|webp|gif") || !type.startsWith("image/"))
+            errors.add("The image must be a JPEG, PNG, WebP or GIF file.");
+    }
+
     for (String f : new String[] {"productName", "productPrice", "categoryId", "newCategory", "believability",
                                   "productDesc", "productImageURL", "initialQty", "warehouseId"})
         form.put(f, param(request, f));
@@ -66,9 +93,34 @@ if ("POST".equalsIgnoreCase(request.getMethod()))
     if (!form.get("believability").isEmpty() && (believability == null || believability < 0 || believability > 100))
         errors.add("Believability must be a whole number from 0 to 100.");
     if (desc.length() > 1000) errors.add("Description must be at most 1000 characters.");
-    if (!image.isEmpty() && !imageFiles.contains(image)) errors.add("Choose an image from the list.");
+    if (!image.isEmpty() && !imageFiles.contains(image)) image = "";   // the current image must be one of ours
+    if ("1".equals(param(request, "removeImage"))) image = "";
     if (!editing && (initialQty == null || initialQty < 0 || initialQty > 100000))
         errors.add("Initial stock must be a whole number from 0 to 100000.");
+
+    java.nio.file.Path savedImage = null;
+    if (errors.isEmpty() && upload != null)
+    {
+        // Save as img/<product-name>.<ext>, adding a number if that file already exists.
+        String base = name.toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        if (base.isEmpty()) base = "product";
+        if (base.length() > 60) base = base.substring(0, 60);
+        java.nio.file.Path dir = java.nio.file.Paths.get(imgDir);
+        java.nio.file.Path target = dir.resolve(base + "." + uploadExt);
+        for (int n = 2; java.nio.file.Files.exists(target); n++)
+            target = dir.resolve(base + "_" + n + "." + uploadExt);
+        try (java.io.InputStream in = upload.getInputStream())
+        {
+            java.nio.file.Files.copy(in, target);
+            savedImage = target;
+            image = "img/" + target.getFileName();
+        }
+        catch (java.io.IOException ex)
+        {
+            log("Unable to save uploaded image", ex);
+            errors.add("Unable to save the image.");
+        }
+    }
 
     if (errors.isEmpty())
     {
@@ -137,13 +189,15 @@ if ("POST".equalsIgnoreCase(request.getMethod()))
                 throw ex;
             }
             flash(session, "success", (editing ? "Saved changes to " : "Added ") + name + ".");
-            redirect(request, response, "admin/products.jsp");
+            redirect(request, response, editing ? backUrl : "admin/products.jsp");
             return;
         }
         catch (SQLException ex)
         {
             log("Unable to save product", ex);
             errors.add("Unable to save the product.");
+            if (savedImage != null)
+                try { java.nio.file.Files.deleteIfExists(savedImage); } catch (java.io.IOException ignored) { }
         }
     }
 }
@@ -188,7 +242,7 @@ else if (editing)
 <h1><%= editing ? "Edit product #" + productId : "Add a product" %></h1>
 <%@ include file="/WEB-INF/includes/adminnav.jspf" %>
 <%= errorList(errors) %>
-<form method="post" action="admin/productform.jsp<%= editing ? "?id=" + productId : "" %>" class="panel" style="max-width:820px">
+<form method="post" action="admin/productform.jsp<%= editing ? "?id=" + productId + (fromProductPage ? "&amp;from=product" : "") : "" %>" class="panel" style="max-width:820px" enctype="multipart/form-data">
   <div class="form-grid">
     <div class="field full"><label for="productName">Name</label>
       <input type="text" id="productName" name="productName" maxlength="80" required value="<%= escapeHtml(form.get("productName")) %>"></div>
@@ -197,20 +251,47 @@ else if (editing)
     <div class="field"><label for="believability">Believability % <small>(0-100)</small></label>
       <input type="number" id="believability" name="believability" min="0" max="100" value="<%= escapeHtml(form.get("believability")) %>"></div>
     <div class="field"><label for="categoryId">Category</label>
-      <select id="categoryId" name="categoryId">
-        <% for (String[] c : categories) { %><option value="<%= c[0] %>" <%= c[0].equals(form.get("categoryId")) ? "selected" : "" %>><%= escapeHtml(c[1]) %></option><% } %>
+      <select id="categoryId" name="categoryId" data-icon-select>
+        <% for (String[] c : categories) { %><option value="<%= c[0] %>" data-icon="<%= escapeHtml(categoryIconFlat(c[1])) %>" <%= c[0].equals(form.get("categoryId")) ? "selected" : "" %>><%= escapeHtml(c[1]) %></option><% } %>
       </select></div>
     <div class="field"><label for="newCategory">&hellip;or new category <small>(optional)</small></label>
       <input type="text" id="newCategory" name="newCategory" maxlength="50" value="<%= escapeHtml(form.get("newCategory")) %>"></div>
     <div class="field full"><label for="productDesc">Description</label>
       <textarea id="productDesc" name="productDesc" maxlength="1000" data-counter="desc-count"><%= escapeHtml(form.get("productDesc")) %></textarea>
       <div class="char-count" id="desc-count"></div></div>
-    <div class="field full"><label for="productImageURL">Image <small>(files in shop/img/)</small></label>
-      <select id="productImageURL" name="productImageURL" onchange="var p=document.getElementById('img-preview');p.src=this.value;p.style.display=this.value?'':'none'">
-        <option value="">No image</option>
-        <% for (String f : imageFiles) { %><option value="<%= escapeHtml(f) %>" <%= f.equals(form.get("productImageURL")) ? "selected" : "" %>><%= escapeHtml(f.substring(4)) %></option><% } %>
-      </select>
-      <img id="img-preview" src="<%= escapeHtml(form.get("productImageURL")) %>" alt="Preview" style="max-width:160px;margin-top:10px;border-radius:8px;<%= form.get("productImageURL") == null || form.get("productImageURL").isEmpty() ? "display:none" : "" %>">
+    <% String currentImage = form.get("productImageURL") == null ? "" : form.get("productImageURL"); %>
+    <div class="field full"><label for="imageFile">Image</label>
+      <input type="hidden" name="productImageURL" value="<%= escapeHtml(currentImage) %>">
+      <div class="image-upload">
+        <div class="image-upload-preview">
+          <img id="img-preview" src="<%= escapeHtml(currentImage) %>" alt="" <%= currentImage.isEmpty() ? "hidden" : "" %>>
+          <span id="img-none" <%= currentImage.isEmpty() ? "" : "hidden" %>>No image</span>
+        </div>
+        <div class="image-upload-controls">
+          <input type="file" id="imageFile" name="imageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+          <small>JPEG, PNG, WebP or GIF, up to 5 MB.<%= currentImage.isEmpty() ? "" : " Leave empty to keep the current image." %></small>
+          <% if (!currentImage.isEmpty()) { %>
+          <label class="check-label"><input type="checkbox" id="removeImage" name="removeImage" value="1"> Remove image</label>
+          <% } %>
+        </div>
+      </div>
+      <script>
+        (function () {
+          var file = document.getElementById('imageFile'), img = document.getElementById('img-preview'),
+              none = document.getElementById('img-none'), remove = document.getElementById('removeImage'), original = img.getAttribute('src');
+          var show = function (src) { img.hidden = !src; none.hidden = !!src; if (src) img.src = src; };
+          file.addEventListener('change', function () {
+            var tooBig = file.files[0] && file.files[0].size > 5 * 1024 * 1024;
+            file.setCustomValidity(tooBig ? 'The image must be 5 MB or smaller.' : '');
+            if (tooBig) file.reportValidity();
+            if (file.files[0]) { show(URL.createObjectURL(file.files[0])); if (remove) remove.checked = false; }
+            else show(remove && remove.checked ? '' : original);
+          });
+          if (remove) remove.addEventListener('change', function () {
+            if (remove.checked) { file.value = ''; show(''); } else show(original);
+          });
+        })();
+      </script>
     </div>
     <% if (!editing) { %>
     <div class="field"><label for="initialQty">Initial stock</label>
@@ -222,7 +303,7 @@ else if (editing)
     <% } %>
   </div>
   <button class="btn btn-gold" type="submit"><%= editing ? "Save changes" : "Add product" %></button>
-  <a class="btn btn-outline" href="admin/products.jsp">Cancel</a>
+  <a class="btn btn-outline" href="<%= backUrl %>">Cancel</a>
 </form>
 <%@ include file="/WEB-INF/includes/footer.jspf" %>
 </body>

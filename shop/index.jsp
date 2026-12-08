@@ -11,8 +11,8 @@
 
 <section class="hero">
   <div>
-    <h1>Luxury-grade <span>flex props</span>.<br>Looks expensive. Isn't.</h1>
-    <p>Decoy tech, fake status symbols and hollow designer goods, each rated for how believable it looks.</p>
+    <h1>Look rich. Spend <span>less</span>.<br>Larp like a pro today.</h1>
+    <p>Fake phones, fake watches, fake degrees. Everything here looks like the real thing until someone picks it up.</p>
     <p><a class="btn btn-gold" href="products/listprod.jsp">Begin Shopping</a>
        <% if (session.getAttribute("authenticatedUser") == null) { %>
        <a class="btn btn-outline" style="color:#fff;border-color:#666" href="account/register.jsp">Create an account</a>

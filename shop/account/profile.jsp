@@ -12,8 +12,9 @@ try (Connection con = getConnection();
        + "(SELECT MAX(shipmentDate) FROM shipment s WHERE s.orderId = os.orderId) AS shippedOn "
        + "FROM ordersummary os WHERE os.customerId = ? ORDER BY os.orderDate DESC");
      PreparedStatement itemStmt = con.prepareStatement(
-         "SELECT p.productId, p.productName, op.quantity, op.price FROM orderproduct op "
-       + "JOIN product p ON p.productId = op.productId WHERE op.orderId = ? ORDER BY p.productName"))
+         "SELECT p.productId, p.productName, op.quantity, op.price, c.categoryName FROM orderproduct op "
+       + "JOIN product p ON p.productId = op.productId LEFT JOIN category c ON c.categoryId = p.categoryId "
+       + "WHERE op.orderId = ? ORDER BY p.productName"))
 {
     orderStmt.setInt(1, customerId);
     java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("MMM d, yyyy h:mm a");
@@ -41,8 +42,9 @@ try (Connection con = getConnection();
                 {
                     BigDecimal price = items.getBigDecimal("price");
                     int qty = items.getInt("quantity");
-                    html.append("<tr><td><a href=\"products/product.jsp?id=").append(items.getInt("productId")).append("\">")
-                        .append(escapeHtml(items.getString("productName"))).append("</a></td><td class=\"num\">").append(qty)
+                    html.append("<tr><td><span class=\"with-icon\">").append(rowIcon(items.getString("categoryName")))
+                        .append("<a href=\"products/product.jsp?id=").append(items.getInt("productId")).append("\">")
+                        .append(escapeHtml(items.getString("productName"))).append("</a></span></td><td class=\"num\">").append(qty)
                         .append("</td><td class=\"num\">").append(money(price)).append("</td><td class=\"num\">")
                         .append(money(price.multiply(BigDecimal.valueOf(qty)))).append("</td></tr>");
                 }

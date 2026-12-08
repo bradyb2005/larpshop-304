@@ -173,11 +173,11 @@ CREATE TABLE cartitem (
 -- believability = how convincing the item looks (0-100%).
 -- =====================================================================
 
-INSERT INTO category(categoryName) VALUES ('LarpTech');
-INSERT INTO category(categoryName) VALUES ('LarpFlexes');
-INSERT INTO category(categoryName) VALUES ('LarpFashion');
+INSERT INTO category(categoryName, categoryDesc) VALUES ('LarpTech', 'All the gear, none of the circuits. Nothing turns on, so the battery never dies.');
+INSERT INTO category(categoryName, categoryDesc) VALUES ('LarpFlexes', 'Status symbols for people who haven''t made it yet. Flash them fast and change the subject.');
+INSERT INTO category(categoryName, categoryDesc) VALUES ('LarpFashion', 'Designer looks without the designer price. Avoid rain, sitting down quickly and close inspection.');
 INSERT INTO category(categoryName, categoryDesc) VALUES ('LarpIQ', 'No exams or studies needed. Look intelligent for a low price.');
-INSERT INTO category(categoryName) VALUES ('LarpHome');
+INSERT INTO category(categoryName, categoryDesc) VALUES ('LarpHome', 'Turn a 400 sq. ft. dorm into a penthouse. Just don''t let anyone touch anything.');
 
 -- Category 1: LarpTech (looks like $5,000 of cutting-edge gear; contains zero circuitry)
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPhone Pro Max', 1, 19.99, 95, 'Titanium-look phone with a big three-lens camera bump. The screen never turns on, so keep it face down next to your coffee and let people assume you''re busy.');

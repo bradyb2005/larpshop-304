@@ -5,13 +5,14 @@ HashMap<String, ArrayList<Object>> cart = getCart(session);
 
 // Thumbnails for the cart lines.
 Map<String, String> images = new HashMap<>();
+Map<String, String> categories = new HashMap<>();   // productId -> category, for the row icons
 if (!cart.isEmpty())
 {
     StringBuilder in = new StringBuilder();
     for (int i = 0; i < cart.size(); i++)
         in.append(i == 0 ? "?" : ",?");
     try (Connection con = getConnection();
-         PreparedStatement ps = con.prepareStatement("SELECT productId, productImageURL FROM product WHERE productId IN (" + in + ")"))
+         PreparedStatement ps = con.prepareStatement("SELECT p.productId, p.productImageURL, c.categoryName FROM product p LEFT JOIN category c ON c.categoryId = p.categoryId WHERE p.productId IN (" + in + ")"))
     {
         int i = 1;
         for (String id : cart.keySet())
@@ -19,7 +20,10 @@ if (!cart.isEmpty())
         try (ResultSet rs = ps.executeQuery())
         {
             while (rs.next())
+            {
                 images.put(String.valueOf(rs.getInt(1)), thumbnailImage(rs.getString(2)));
+                categories.put(String.valueOf(rs.getInt(1)), rs.getString(3));
+            }
         }
     }
     catch (SQLException | NumberFormatException ex)
@@ -60,7 +64,7 @@ if (!cart.isEmpty())
        String img = images.get(id); %>
     <tr data-id="<%= escapeHtml(id) %>">
       <td style="width:68px"><% if (img != null) { %><img class="cart-thumb" src="<%= escapeHtml(img) %>" alt=""><% } %></td>
-      <td><a href="products/product.jsp?id=<%= escapeHtml(id) %>"><%= escapeHtml(item.get(1)) %></a></td>
+      <td><span class="with-icon"><%= rowIcon(categories.get(id)) %><a href="products/product.jsp?id=<%= escapeHtml(id) %>"><%= escapeHtml(item.get(1)) %></a></span></td>
       <td class="num"><%= money(price) %></td>
       <td>
         <form class="qty-form" method="post" action="cart/updatecart.jsp">
