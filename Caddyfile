@@ -1,0 +1,5 @@
+# Caddy gets and renews the HTTPS certificate for larpshop.app automatically.
+larpshop.app, www.larpshop.app {
+	redir / /shop/
+	reverse_proxy app:8080
+}

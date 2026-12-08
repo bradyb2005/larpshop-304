@@ -1,0 +1,31 @@
+# Production overrides for the Azure server (larpshop.app).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+    app:
+        restart: unless-stopped
+        ports: !override
+          - "127.0.0.1:8080:8080"
+
+    cosc304-sqlserver:
+        restart: unless-stopped
+
+    caddy:
+        image: caddy:2
+        container_name: larpshop-caddy
+        restart: unless-stopped
+        depends_on:
+            - app
+        ports:
+          - "80:80"
+          - "443:443"
+          - "443:443/udp"
+        volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy-data:/data
+            - caddy-config:/config
+        networks:
+            - network304
+
+volumes:
+    caddy-data:
+    caddy-config:
