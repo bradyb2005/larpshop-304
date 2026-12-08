@@ -71,6 +71,8 @@ h2 { font-size: 1.45rem; margin: 1.4em 0 .6em; }
   border: 1px solid #cfc8bb; border-radius: 8px; font: inherit; color: var(--ink); cursor: pointer;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center / 12px 8px; }
 .icon-select-btn:focus { outline: 2px solid var(--gold); border-color: transparent; }
+.combo.icon-select { min-width: 0; }   /* fits its column (the 300px minimum is for the search combos) */
+.icon-select-btn > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .icon-select .combo-option { display: flex; align-items: center; gap: 10px; }
 .icon-select .row-icon { flex: none; }
 .icon-select .combo-option[aria-selected=true] { font-weight: 600; }
@@ -113,11 +115,6 @@ h2 { font-size: 1.45rem; margin: 1.4em 0 .6em; }
 .site-footer a { color: var(--gold-light); }
 .site-footer p { margin: 6px 0; }
 .footer-inner { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
-.footer-credits { text-align: right; }
-/* First credits line sits level with the 22px logo on the left. */
-.footer-credits p:first-child { margin-top: 0; line-height: 22px; }
-.footer-credits strong { color: #eee; }
-@media (max-width: 640px) { .footer-credits { text-align: left; } }
 
 /* ---------- buttons & forms ---------- */
 .btn {
@@ -450,4 +447,38 @@ details.sources summary { cursor: pointer; }
 /* Product card buttons: Add to Cart, plus Edit Item for admins */
 .card-actions { display: flex; gap: 8px; }
 .card-actions .add-form { flex: 1; }
+.card-actions .btn { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
 .card-actions > .btn { flex: none; display: inline-flex; align-items: center; }
+
+/* ---------- credits page: one horizontal card per person, photo on the left ---------- */
+.team-intro { margin-top: -6px; }
+.team { display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin-top: 24px; }
+.team-card { position: relative; display: flex; align-items: center; gap: 32px; padding: 28px 32px; }
+/* GitHub / LinkedIn buttons in the card's top-right corner */
+.team-links { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; }
+.social-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  border: 1px solid var(--line); background: #fff; color: var(--ink); transition: background .15s, color .15s, border-color .15s; }
+.social-btn svg { width: 18px; height: 18px; }
+.social-btn:hover { background: var(--ink); color: var(--gold-light); border-color: var(--ink); }
+.team-info h2 { padding-right: 96px; }   /* keep the name clear of the buttons */
+.team-photo { flex: none; width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); }
+.team-initials { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--gold-light);
+  font-family: Georgia, "Times New Roman", serif; font-size: 2.4rem; }
+.team .panel + .panel, .tools .panel + .panel { margin-top: 0; }   /* the flex/grid gap spaces these cards */
+.team-info { min-width: 0; }
+.team-info h2 { margin: 0 0 4px; font-size: 1.5rem; }
+.team-email { color: var(--gold-dark); font-size: .95rem; }
+.team-bio { margin: 12px 0 0; line-height: 1.6; color: var(--ink-2); max-width: 62ch; }
+@media (max-width: 640px) {
+  .team-card { flex-direction: column; text-align: center; gap: 18px; padding: 24px; }
+}
+/* "Goated AI Tools": smaller horizontal cards, two per row */
+.tools-head { margin: 44px 0 16px; }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 900px; }
+.tool-card { display: flex; align-items: flex-start; gap: 18px; padding: 22px 24px; }
+.tool-icon { flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--ink); color: var(--gold-light);
+  display: flex; align-items: center; justify-content: center; font-size: 1.7rem; }
+.tool-card h3 { margin: 2px 0 6px; font-size: 1.2rem; }
+.tool-card h3 small { font-family: system-ui, sans-serif; font-size: .8rem; font-weight: 400; margin-left: 6px; }
+.tool-card p { margin: 0; line-height: 1.55; color: var(--ink-2); }
+@media (max-width: 640px) { .tools { grid-template-columns: 1fr; } }
