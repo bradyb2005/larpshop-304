@@ -109,7 +109,6 @@ All paths are under `/shop/`. The features follow the development stream marking
 | `shop/img/` | Product photos (`img/thumbs/` has smaller copies for cards), logos and team photos |
 | `ddl/` | SQL Server scripts that create and load the database |
 | `lib/` | SQL Server JDBC driver |
-| `examples/` | Course examples (reference only) |
 | `docker-compose.yml`, `Dockerfile` | Tomcat and SQL Server setup |
 | `.devcontainer/` | Codespaces setup |
 
