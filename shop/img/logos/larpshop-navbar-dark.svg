@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 366 76" width="366" height="76">
+  <defs>
+    <linearGradient id="goldFoilNav" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="185" y2="68">
+      <stop offset="0%" stop-color="#9A7432" />
+      <stop offset="32%" stop-color="#D5B56C" />
+      <stop offset="55%" stop-color="#EAD092" />
+      <stop offset="80%" stop-color="#B58D45" />
+      <stop offset="100%" stop-color="#8C6828" />
+    </linearGradient>
+  </defs>
+
+  <text x="8" y="58" font-family="&#39;Cinzel&#39;, &#39;Trajan Pro&#39;, &#39;Didot&#39;, &#39;Times New Roman&#39;, serif" font-size="62" font-weight="500" textLength="350" lengthAdjust="spacing"><tspan fill="url(#goldFoilNav)">LARP</tspan><tspan fill="#F5F5F5">SHOP</tspan></text>
+</svg>
