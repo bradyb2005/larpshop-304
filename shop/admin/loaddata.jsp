@@ -47,6 +47,27 @@ String fileName = "/opt/cosc304/ddl/SQLServer_orderdb.ddl";
 
 if ("POST".equalsIgnoreCase(request.getMethod()))
 {
+    // The DDL creates the admin account without a password (so none is kept
+    // in the repo). Use LARPSHOP_ADMIN_PASSWORD from .env, or else keep the
+    // current one, so a reset doesn't lock admin out.
+    String savedAdminPassword = System.getenv("LARPSHOP_ADMIN_PASSWORD");
+    if (savedAdminPassword == null || savedAdminPassword.isBlank())
+    {
+        savedAdminPassword = null;
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(
+                 "SELECT password FROM customer WHERE userid = 'admin'");
+             ResultSet rs = ps.executeQuery())
+        {
+            if (rs.next())
+                savedAdminPassword = rs.getString(1);
+        }
+        catch (SQLException ex)
+        {
+            savedAdminPassword = null;
+        }
+    }
+
     // Reset the database by executing the DDL script.
     try (Connection con = DriverManager.getConnection(urlForLoadData, uid, pw);
          Statement stmt = con.createStatement();
@@ -75,6 +96,17 @@ if ("POST".equalsIgnoreCase(request.getMethod()))
         // Execute the last batch if no final GO is present.
         if (!batch.toString().isBlank())
             stmt.execute(batch.toString());
+
+        if (savedAdminPassword != null)
+        {
+            try (Connection con2 = getConnection();
+                 PreparedStatement ps = con2.prepareStatement(
+                     "UPDATE customer SET password = ? WHERE userid = 'admin'"))
+            {
+                ps.setString(1, savedAdminPassword);
+                ps.executeUpdate();
+            }
+        }
 
         out.println("<div class=\"flash flash-success\">Database reset completed successfully.</div>");
         // Old session data may point at rows that no longer exist.

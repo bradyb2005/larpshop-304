@@ -6,7 +6,8 @@ services:
         environment:
             ACCEPT_EULA: 'Y'
             MSSQL_SA_PASSWORD: '304#sa#pw' 
-            MSSQL_PID: "Developer"            
+            MSSQL_PID: "Developer"
+            LARPSHOP_ADMIN_PASSWORD: ${LARPSHOP_ADMIN_PASSWORD:-}
         ports:
           - "127.0.0.1:1433:1433"
         volumes:
@@ -51,6 +52,10 @@ services:
                 found=1
                 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -i "$$file"
               done
+              # Set the admin password from .env (kept out of the repo).
+              if [ -n "$$LARPSHOP_ADMIN_PASSWORD" ]; then
+                /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -v AdminPw="$$LARPSHOP_ADMIN_PASSWORD" -i /scripts/admin_password.sql
+              fi
               if [ "$$found" -ne 1 ]; then
                 echo "No SQL Server DDL scripts found under /scripts" >&2
                 exit 1
@@ -64,6 +69,8 @@ services:
             context: ./
             dockerfile: Dockerfile
         image: cosc304-java
+        environment:
+            LARPSHOP_ADMIN_PASSWORD: ${LARPSHOP_ADMIN_PASSWORD:-}
         depends_on:
             - cosc304-sqlserver
         container_name: cosc304-java

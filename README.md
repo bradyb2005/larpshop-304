@@ -49,13 +49,20 @@ Open `/shop/admin/loaddata.jsp` and click **Reset Database**. Do this once if yo
 
 ## Test accounts
 
-The `admin` account is created without a password, so nobody can log in as admin until you set one. Set it with:
+The `admin` password isn't stored in the repo. Choose your own by creating a `.env` file in the project folder (it's git-ignored) before starting the shop:
 
 ```
-docker exec -it cosc304-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '304#sa#pw' -No -d orders -Q "UPDATE customer SET password = 'YourPassword1' WHERE userid = 'admin'"
+LARPSHOP_ADMIN_PASSWORD=YourPassword1
 ```
 
-Resetting the database clears it again.
+Use letters and numbers only. The database setup and **Reset Database** both set the admin password from this file. Without a `.env`, the admin account has no password and nobody can log in as admin.
+
+If your database already exists, apply a new password right away with:
+
+```
+docker compose up -d
+docker exec cosc304-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '304#sa#pw' -No -v AdminPw="YourPassword1" -i /scripts/admin_password.sql
+```
 
 | User ID | Password | Role |
 |---|---|---|
