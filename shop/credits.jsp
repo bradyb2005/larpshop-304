@@ -3,14 +3,14 @@
 <%
 // Credits for the two group members. Linked only from the footer.
 // A photo is shown if img/team/<file> exists; otherwise the person's initials.
-// name, email, photo, initials, bio ("" for none yet), GitHub URL, LinkedIn URL ("" to hide)
+// name, email, photo, initials, bio ("" for none yet), GitHub URL, LinkedIn URL, Instagram URL ("" to hide)
 String[][] team = {
     { "Brady Bracken", "bradyryanbracken@gmail.com", "img/team/brady.jpg", "BB",
       "Brady Bracken, co-founder of LarpShop, is a third-year Computer Science student at UBC Okanagan. "
     + "He larps as a professional singer while running the SUO Karaoke Club, and larps as a programmer too "
     + "(bro really vibe-coded most of this site? \uD83D\uDE02\uD83D\uDE02)",
-      "https://github.com/bradyb2005/", "https://www.linkedin.com/in/bradyryanbracken/" },
-    { "Harrison Kayihura", "harrisonkayihura@gmail.com", "img/team/harrison.jpg", "HK", "", "", "" },
+      "https://github.com/bradyb2005/", "https://www.linkedin.com/in/bradyryanbracken/", "https://www.instagram.com/bradster_boi/" },
+    { "Harrison Kayihura", "harrisonkayihura@gmail.com", "img/team/harrison.jpg", "HK", "", "https://github.com/HKUBC", "", "" },
 };
 // AI tools we used: icon, name, made by, what it did here
 String[][] tools = {
@@ -37,7 +37,7 @@ String[][] tools = {
 <div class="team">
   <% for (String[] m : team) { String photo = existingImage(m[2]); %>
   <article class="team-card panel">
-    <% if (!m[5].isEmpty() || !m[6].isEmpty()) { %>
+    <% if (!m[5].isEmpty() || !m[6].isEmpty() || !m[7].isEmpty()) { %>
     <div class="team-links">
       <% if (!m[5].isEmpty()) { %>
       <a class="social-btn" href="<%= escapeHtml(m[5]) %>" target="_blank" rel="noopener" aria-label="<%= escapeHtml(m[0]) %> on GitHub" title="GitHub">
@@ -46,6 +46,10 @@ String[][] tools = {
       <% if (!m[6].isEmpty()) { %>
       <a class="social-btn" href="<%= escapeHtml(m[6]) %>" target="_blank" rel="noopener" aria-label="<%= escapeHtml(m[0]) %> on LinkedIn" title="LinkedIn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a>
+      <% } %>
+      <% if (!m[7].isEmpty()) { %>
+      <a class="social-btn" href="<%= escapeHtml(m[7]) %>" target="_blank" rel="noopener" aria-label="<%= escapeHtml(m[0]) %> on Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
       <% } %>
     </div>
     <% } %>

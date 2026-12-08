@@ -460,7 +460,7 @@ details.sources summary { cursor: pointer; }
   border: 1px solid var(--line); background: #fff; color: var(--ink); transition: background .15s, color .15s, border-color .15s; }
 .social-btn svg { width: 18px; height: 18px; }
 .social-btn:hover { background: var(--ink); color: var(--gold-light); border-color: var(--ink); }
-.team-info h2 { padding-right: 96px; }   /* keep the name clear of the buttons */
+.team-info h2 { padding-right: 140px; }   /* keep the name clear of the buttons */
 .team-photo { flex: none; width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); }
 .team-initials { display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--gold-light);
   font-family: Georgia, "Times New Roman", serif; font-size: 2.4rem; }
