@@ -67,6 +67,7 @@ CREATE TABLE ordersummary (
 CREATE TABLE category (
     categoryId          INT IDENTITY,
     categoryName        VARCHAR(50),    
+    categoryDesc        VARCHAR(200),   -- shown in the shop banner when the category is selected
     PRIMARY KEY (categoryId)
 );
 
@@ -175,42 +176,42 @@ CREATE TABLE cartitem (
 INSERT INTO category(categoryName) VALUES ('LarpTech');
 INSERT INTO category(categoryName) VALUES ('LarpFlexes');
 INSERT INTO category(categoryName) VALUES ('LarpFashion');
-INSERT INTO category(categoryName) VALUES ('LarpIQ');
+INSERT INTO category(categoryName, categoryDesc) VALUES ('LarpIQ', 'No exams or studies needed. Look intelligent for a low price.');
 INSERT INTO category(categoryName) VALUES ('LarpHome');
 
 -- Category 1: LarpTech (looks like $5,000 of cutting-edge gear; contains zero circuitry)
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPhone Pro Max', 1, 19.99, 95, 'Weighted natural-titanium-look chassis with a triple-lens camera bump and a glossy black screen that never turns on. Looks like you are ignoring 14 texts from your VC investor. Engineered to sit face-down next to your iced latte.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPods Max v3', 1, 24.99, 93, 'Anodized aluminum-finish over-ear cups with a breathable mesh canopy and zero Bluetooth chip. Left cup plays faint white noise; right cup is packed with acoustic foam.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpVision Pro Spatial Headset', 1, 49.99, 96, 'Curved laminated-glass front visor with a braided knit solo-band. Inside is completely opaque plastic with a printed sticker of floating app windows for pinching empty air in cafes.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpStudio Monolith Speakers (Pair)', 1, 34.99, 89, 'Matte-black minimalist studio monitors with copper-colored woofer cones and dome tweeters. Hollow MDF blocks with zero drivers. Makes any dorm desk look like a mastering suite.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpBook Pro 16" (Hollow Chassis)', 1, 39.99, 94, 'Space-black aluminum shell with a full backlit-look keyboard and a glossy black screen that is permanently "just rebooting." Weighs 6 ounces; contains zero motherboard.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPhone Pro Max', 1, 19.99, 95, 'Titanium-look phone with a big three-lens camera bump. The screen never turns on, so keep it face down next to your coffee and let people assume you''re busy.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPods Max v3', 1, 24.99, 93, 'Over-ear headphones with aluminum-look cups and a mesh headband. No Bluetooth, no battery, no sound. Great for pretending you can''t hear someone.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpVision Pro Spatial Headset', 1, 49.99, 96, 'Curved glass visor and a knit head strap. Inside there''s a sticker of app windows, so you can pinch at the air in a cafe like everyone else.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpStudio Monolith Speakers (Pair)', 1, 29.99, 89, 'A pair of matte black studio monitors with copper-colored cones. They''re hollow boxes with nothing inside, but your desk will look like a recording studio.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpBook Pro 16" (Hollow Chassis)', 1, 39.99, 94, 'Space black shell, full keyboard, glossy black screen. If anyone asks, it''s updating. Weighs about 6 ounces because there''s nothing in it.');
 
 -- Category 2: LarpFlexes (status symbols for bars, valets, and first dates)
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpKey AMB-GT Fob (No Car Included)', 2, 18.99, 97, 'Brushed zinc-alloy key fob with three convincing rubber buttons and a stitched black leather loop with a crested metal tab. Unlocks zero vehicles.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpCard Obsidian Centurian ($0.00 Limit)', 2, 14.99, 99, 'Heavy brushed-metal credit card that makes an expensive clink when dropped on a bar counter. Permanently pre-declined.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPass Platinum VIP Tour Lanyard', 2, 12.99, 86, 'Holographic "ALL ACCESS / VIP / GUEST" pass on a black woven strap printed with gold ALL ACCESS lettering. Designed to hang casually out of your jacket pocket at concerts.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTag Gulfstreem Charter Bag Tags (2-Pack)', 2, 11.99, 84, 'One navy PRIVATE AVIATION tag with gold-foil wings and one black PRIORITY tag, both in pebbled vegan leather with brass buckles. For your thrifted canvas duffel bag.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpWatch Royal Oaf Tourbillon', 2, 34.99, 95, 'Yellow-gold-tone case and bracelet with a fluted bezel, champagne dial and date window. The tourbillon is purely in the name. Permanently frozen at roughly 10:10, the most photogenic time of day.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpKey AMB-GT Fob (No Car Included)', 2, 18.99, 97, 'Metal key fob with three rubber buttons and a stitched leather loop. Toss it on the table at dinner. It doesn''t open any car.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpCard Obsidian Centurian ($0.00 Limit)', 2, 3.49, 99, 'Heavy brushed metal card that makes the right sound when you drop it on a bar. It gets declined every time.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPass Platinum VIP Tour Lanyard', 2, 3.99, 86, 'Holographic ALL ACCESS / VIP pass on a black strap with gold lettering. Let it hang out of your jacket pocket at the next concert.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTag Gulfstreem Charter Bag Tags (2-Pack)', 2, 11.99, 84, 'Two leather bag tags with brass buckles: a navy PRIVATE AVIATION one with gold wings and a black PRIORITY one. Clip them on your duffel and hope nobody asks which jet.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpWatch Royal Oaf Tourbillon', 2, 34.99, 95, 'Gold-tone case and bracelet, fluted bezel, champagne dial, date window. It''s stuck at 10:10 forever, which honestly looks best in photos. The tourbillon is just part of the name.');
 
 -- Category 3: LarpFashion (designer silhouettes on a fast-food budget)
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChain 18mm Hollow Foam-Core Cuban Link', 3, 19.99, 90, 'Massive heavyweight gold-plated look, lighter than a feather. Electroplating lasts approximately four hours in humid weather.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpLoafers Cardboard-Sole Patent Dress Shoes', 3, 34.99, 89, 'Mirror-shine Italian silhouette on top; compressed paperboard soles underneath. Strictly for dry indoor flexing.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpBelt "Gukki" Reversible Monogram Strap', 3, 21.99, 87, 'Sleek black bonded-cardboard "leather" with a brushed-silver buckle. The monogram is printed on the inside, where nobody will ever see it. Guaranteed to crease if you sit down too fast.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpShades Titanium Rimless Designer Frames', 3, 16.99, 92, 'Ultra-thin silver wire temples with rimless pale-blue tinted plastic lenses. Zero UV protection, maximum red-carpet paparazzi energy.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTote "The Tote Bag" Canvas Carryall', 3, 18.99, 85, 'Structured natural canvas tote with bold "THE TOTE BAG" lettering, so everyone knows it is a designer tote bag. Spoiler: the designer is us.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChain 18mm Hollow Foam-Core Cuban Link', 3, 19.99, 90, 'Huge gold-look Cuban link that weighs almost nothing because it''s foam inside. The plating holds up for about four hours if it''s humid out.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpLoafers Cardboard-Sole Patent Dress Shoes', 3, 34.99, 89, 'Shiny patent loafers on top, pressed cardboard on the bottom. Indoors only. Do not step in a puddle.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpBelt "Gukki" Reversible Monogram Strap', 3, 6.99, 87, 'Black "leather" belt (it''s bonded cardboard) with a brushed silver buckle. The monogram is printed on the inside where nobody will see it. Sit down slowly.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpShades Titanium Rimless Designer Frames', 3, 16.99, 92, 'Thin silver rimless frames with pale blue lenses. No UV protection at all, but they look great in photos.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTote "The Tote Bag" Canvas Carryall', 3, 18.99, 85, 'Canvas tote that says THE TOTE BAG on the side, so everyone knows it''s a designer tote bag. We''re the designer.');
 
 -- Category 4: LarpIQ (look like a tortured philosopher or tenured professor)
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTome "Purely Theoretical" Hollow Hardcover', 4, 18.99, 94, 'Heavy black cloth-bound hardcover of "Purely Theoretical" by Parker Leaf, complete with gold-foil spine. Nobody has ever read it, including the author. Hollowed interior holds snacks, a phone charger, or your actual comic book.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpSpecs Tortoiseshell Architect Frames', 4, 15.99, 88, 'Zero-prescription clear glass lenses with blue-tint anti-reflective coating for squinting thoughtfully at restaurant menus.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpDegree Collegium Simulacri Framed Doctorate', 4, 24.99, 85, 'Mahogany-framed, gold-sealed Doctor Philosophiae in Rebus Inanibus from the prestigious Collegium Simulacri, certifying a Doctorate in Pointless Things with a concentration in Simulated Depth. Conferred without research, defense, or review. Write your own name on the line.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPen Dried-Ink Vintage Brass Fountain Pen', 4, 13.99, 93, 'Heavyweight engraved nib that looks distinguished clipped to a notebook; internal ink sac has been petrified since 1998.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpTome "Purely Theoretical" Hollow Hardcover', 4, 5.99, 94, 'Thick black hardcover of "Purely Theoretical" by Parker Leaf with a gold spine. Nobody has read it, not even the author. It''s hollow, so you can keep snacks or a phone charger in it.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpSpecs Tortoiseshell Architect Frames', 4, 15.99, 88, 'Tortoiseshell frames with clear non-prescription lenses. Perfect for squinting at a menu like you''re thinking hard about it.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpDegree Collegium Simulacri Framed Doctorate', 4, 24.99, 85, 'Framed doctorate with a gold seal from the Collegium Simulacri: Doctor Philosophiae in Rebus Inanibus, which is a PhD in Pointless Things. No research, no defense, no committee. There''s a blank line for your name.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPen Dried-Ink Vintage Brass Fountain Pen', 4, 2.99, 93, 'Heavy engraved brass fountain pen that looks great clipped to a notebook. The ink dried up in 1998, so don''t try to sign anything.');
 
 -- Category 5: LarpHome (stage a luxury penthouse inside a 400 sq. ft. dorm)
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChair Cardboard Mid-Century Lounge Chair', 5, 44.99, 91, 'Full-size mid-century-style lounge chair, tufted cushions and all, built entirely from corrugated cardboard. Engineered to sit in the background corner of your Zoom calls. Do not sit in it.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpCellar Empty Bottle Trio', 5, 27.99, 94, 'Three rinsed green glass bottles with ornate gold labels in a script so fancy nobody can read it, which is the point. Ready to display on top of your mini-fridge. Not affiliated with any real champagne house or vineyard.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpMarble Peel-and-Stick Countertop Sheet', 5, 14.99, 87, 'Adhesive Carrara marble vinyl to turn a scarred dorm desk into an upscale flat-lay photo backdrop in 30 seconds.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpChair Cardboard Mid-Century Lounge Chair', 5, 44.99, 91, 'Full-size mid-century lounge chair with tufted cushions, made completely out of cardboard. Put it in the background of your Zoom calls. Don''t sit in it.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpCellar Empty Bottle Trio', 5, 27.99, 94, 'Three empty green bottles with fancy gold labels nobody can read. Line them up on top of your mini fridge. Not from any real champagne house.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpMarble Peel-and-Stick Countertop Sheet', 5, 14.99, 87, 'Peel-and-stick Carrara marble vinyl. Takes about 30 seconds to turn a beat-up desk into a nice backdrop for photos.');
 INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('Literally a Green Screen', 5, 100.00, 100, 'Make your own larp with this revolutionary LarpShop approved technology.');
-INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPlant Never-Dies Faux Rubber Plant', 5, 29.99, 90, 'Glossy plastic rubber plant in a matte stone-look pot. Needs zero water, zero sunlight, and zero commitment. Arrives pre-dusted so it looks like you have been keeping it alive for years.');
+INSERT product(productName, categoryId, productPrice, believability, productDesc) VALUES ('LarpPlant Never-Dies Faux Rubber Plant', 5, 14.99, 90, 'Plastic rubber plant in a stone-look pot. You never have to water it. It comes a little dusty so it looks like you''ve had it for years.');
 
 -- Product images: files in shop/img/ named <category>_<item>.jpeg
 UPDATE product SET productImageURL = 'img/larptech_phone.jpeg' WHERE productId = 1;
@@ -243,29 +244,29 @@ INSERT INTO warehouse(warehouseName) VALUES ('Overflow Storage Unit');
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (1, 1, 12, 19.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (2, 1, 8, 24.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (3, 1, 4, 49.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (4, 1, 6, 34.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (4, 1, 6, 29.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (5, 1, 10, 39.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (6, 1, 15, 18.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (7, 1, 20, 14.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (8, 1, 9, 12.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (7, 1, 20, 3.49);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (8, 1, 9, 3.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (9, 1, 11, 11.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (10, 1, 5, 34.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (11, 1, 14, 19.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (12, 1, 3, 34.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (13, 1, 7, 21.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (13, 1, 7, 6.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (14, 1, 16, 16.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (15, 1, 6, 18.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (16, 1, 9, 18.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (16, 1, 9, 5.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (17, 1, 13, 15.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (18, 1, 8, 24.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (19, 1, 10, 13.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (19, 1, 10, 2.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (20, 1, 2, 44.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (21, 1, 5, 27.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (22, 1, 25, 14.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (23, 1, 1, 100.00);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (24, 1, 7, 29.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (24, 1, 7, 14.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (1, 2, 20, 19.99);
-INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (7, 2, 30, 14.99);
+INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (7, 2, 30, 3.49);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (11, 2, 10, 19.99);
 INSERT INTO productInventory(productId, warehouseId, quantity, price) VALUES (23, 2, 2, 100.00);
 

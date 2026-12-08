@@ -243,6 +243,41 @@ private void mergeSavedCart(Connection con, jakarta.servlet.http.HttpSession s) 
 }
 
 // ---------- products ----------
+/** Line icon (SVG paths on a 24x24 grid) for each category, shown beside its name. */
+private static final Map<String, String> CATEGORY_ICONS = new HashMap<>();
+static
+{
+    CATEGORY_ICONS.put("larptech", "<rect x=\"4\" y=\"5\" width=\"16\" height=\"11\" rx=\"1.5\"/><path d=\"M2 19h20\"/>");
+    CATEGORY_ICONS.put("larpflexes", "<path d=\"M6 4h12l4 5-10 11L2 9z\"/><path d=\"M2 9h20M9.5 4 8 9l4 11 4-11-1.5-5\"/>");
+    CATEGORY_ICONS.put("larpfashion", "<path d=\"M10 5a2 2 0 1 1 2 2v2\"/><path d=\"M12 9 3 16a1 1 0 0 0 .6 1.8h16.8A1 1 0 0 0 21 16z\"/>");
+    CATEGORY_ICONS.put("larpiq", "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5\"/><path d=\"M22 9v6\"/>");
+    CATEGORY_ICONS.put("larphome", "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/>");
+}
+
+/** The category's gold icon as inline SVG, or "" for a category without one. */
+private String categoryIcon(String categoryName)
+{
+    String key = categoryName == null ? "" : categoryName.toLowerCase();
+    String paths = CATEGORY_ICONS.get(key);
+    if (paths == null)
+        return "";
+    String gradId = "gold-" + key;   // one icon per category per page, so the id stays unique
+    return "<svg class=\"cat-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"url(#" + gradId + ")\">"
+         + "<defs><linearGradient id=\"" + gradId + "\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"24\" y2=\"24\">"
+         + "<stop offset=\"0\" stop-color=\"#9a7432\"/><stop offset=\".5\" stop-color=\"#ead092\"/><stop offset=\"1\" stop-color=\"#8c6828\"/>"
+         + "</linearGradient></defs>" + paths + "</svg>";
+}
+
+/** Category name with "Larp" plain and the rest in a gold span: LarpIQ -> Larp<span>IQ</span>. */
+private String categoryTitle(String categoryName)
+{
+    if (categoryName == null)
+        return "";
+    if (categoryName.length() > 4 && categoryName.regionMatches(true, 0, "Larp", 0, 4))
+        return escapeHtml(categoryName.substring(0, 4)) + "<span>" + escapeHtml(categoryName.substring(4)) + "</span>";
+    return "<span>" + escapeHtml(categoryName) + "</span>";
+}
+
 /** Columns + joins shared by product listings; read them back with renderProductCard. */
 private static final String PRODUCT_COLUMNS =
     "p.productId, p.productName, p.productPrice, p.believability, p.productImageURL, p.categoryId, "
