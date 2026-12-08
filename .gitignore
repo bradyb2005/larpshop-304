@@ -1,3 +1,6 @@
 .DS_Store
 __MACOSX/
 *.zip
+
+# Server-only settings (see "Deploying to a public server" in README.md)
+.env

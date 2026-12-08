@@ -3,6 +3,7 @@ services:
         platform: linux/amd64
         image: mcr.microsoft.com/mssql/server:2025-latest
         container_name: cosc304-sqlserver
+        restart: ${RESTART_POLICY:-no}
         environment:
             ACCEPT_EULA: 'Y'
             MSSQL_SA_PASSWORD: '304#sa#pw' 
@@ -69,10 +70,11 @@ services:
         container_name: cosc304-java
         volumes:
             - ./shop:/usr/local/tomcat/webapps/shop
-            - ./examples:/usr/local/tomcat/webapps/examples:ro
             - ./ddl:/opt/cosc304/ddl:ro
+        # Local: only this computer can open the site. On a public server, set WEB_BIND=0.0.0.0 in .env.
         ports:
-          - "127.0.0.1:80:8080"
+          - "${WEB_BIND:-127.0.0.1}:80:8080"
+        restart: ${RESTART_POLICY:-no}
         networks:
             - network304
 volumes: 
