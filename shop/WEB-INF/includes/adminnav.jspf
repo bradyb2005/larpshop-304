@@ -1,9 +1,17 @@
-<%-- Admin sub-navigation. Set String adminPage before including. --%>
+<%-- Admin sub-navigation. Set String adminPage before including. Icons use the same line style as the category icons. --%>
 <nav class="admin-nav">
-<% String[][] adminLinks = { {"index", "admin/index.jsp", "Dashboard"}, {"orders", "admin/listorder.jsp", "Orders & Shipping"},
-       {"products", "admin/products.jsp", "Products"}, {"inventory", "admin/inventory.jsp", "Inventory"},
-       {"loaddata", "admin/loaddata.jsp", "Reset Database"} };
+<% String[][] adminLinks = {
+       {"index", "admin/index.jsp", "Dashboard",
+        "<path d=\"M4 20V10\"/><path d=\"M10 20V4\"/><path d=\"M16 20v-7\"/><path d=\"M22 20H2\"/>"},
+       {"orders", "admin/listorder.jsp", "Orders &amp; Shipping",
+        "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4\"/><path d=\"M12 11v10\"/>"},
+       {"products", "admin/products.jsp", "Products",
+        "<path d=\"M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z\"/><circle cx=\"8\" cy=\"8\" r=\"1.5\"/>"},
+       {"inventory", "admin/inventory.jsp", "Inventory",
+        "<path d=\"M2 21V9l10-6 10 6v12\"/><path d=\"M6 21v-9h12v9\"/><path d=\"M6 15h12M6 18h12\"/>"},
+       {"loaddata", "admin/loaddata.jsp", "Reset Database",
+        "<ellipse cx=\"11\" cy=\"5\" rx=\"7\" ry=\"2.5\"/><path d=\"M4 5v12c0 1.4 3.1 2.5 7 2.5\"/><path d=\"M18 5v4\"/><path d=\"M4 11c0 1.4 3.1 2.5 7 2.5\"/><path d=\"M21 16a4 4 0 1 1-1.2-2.8\"/><path d=\"M21 11.5v2.5h-2.5\"/>"} };
    for (String[] al : adminLinks) { %>
-  <a href="<%= al[1] %>" class="<%= al[0].equals(adminPage) ? "active" : "" %>"><%= al[2] %></a>
+  <a href="<%= al[1] %>" class="<%= al[0].equals(adminPage) ? "active" : "" %>"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><%= al[3] %></svg><%= al[2] %></a>
 <% } %>
 </nav>

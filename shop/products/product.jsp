@@ -91,7 +91,7 @@ try (Connection con = getConnection())
                 try (ResultSet rs = ps.executeQuery()) { hasPurchased = rs.next(); }
             }
         }
-        related = alsoBought(con, productId, 4);
+        related = alsoBought(con, productId, 4, sessionIsAdmin(session));
     }
 }
 catch (SQLException ex)

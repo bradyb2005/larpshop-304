@@ -296,6 +296,9 @@ tr.removing { opacity: .3; transition: opacity .25s; }
 .admin-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
 .admin-nav a { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; text-decoration: none; color: var(--ink); font-size: .9rem; }
 .admin-nav a.active, .admin-nav a:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.admin-nav a { display: inline-flex; align-items: center; gap: 8px; }
+.admin-nav .nav-icon { width: 17px; height: 17px; flex: none; color: var(--gold-dark); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.admin-nav a.active .nav-icon, .admin-nav a:hover .nav-icon { color: var(--gold-light); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
 .kpi { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
 .kpi .kpi-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
@@ -316,9 +319,13 @@ tr.removing { opacity: .3; transition: opacity .25s; }
 .dash .chart-box.short { height: 240px; }
 .dash-table { max-height: 260px; overflow-y: auto; }
 .dash-list { list-style: none; margin: 0; padding: 0; }
-.dash-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.dash .panel + .panel { margin-top: 0; }   /* the grid gap spaces these panels */
+.dash-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .dash-list li:last-child { border-bottom: 0; }
-.dash-list .row-link { font-weight: 500; }
+.dash-list .with-icon { flex: 1; min-width: 0; }
+.dash-list .row-link { font-weight: 500; font-size: .95rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-list .stock-count { flex: none; white-space: nowrap; font-size: .85rem; font-weight: 600; color: var(--warn); font-variant-numeric: tabular-nums; }
+.dash-list .stock-count.is-out { color: var(--bad); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: #faf8f4; }
 .seg-btn { border: 0; background: none; font: inherit; font-size: .85rem; padding: 5px 14px; border-radius: 999px; cursor: pointer; color: var(--muted); }
 .seg-btn[aria-pressed=true] { background: var(--ink); color: #fff; }
@@ -439,3 +446,8 @@ details.sources summary { cursor: pointer; }
 
 /* Product page: category label with the admin "Edit product" button on the right */
 .product-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Product card buttons: Add to Cart, plus Edit Item for admins */
+.card-actions { display: flex; gap: 8px; }
+.card-actions .add-form { flex: 1; }
+.card-actions > .btn { flex: none; display: inline-flex; align-items: center; }

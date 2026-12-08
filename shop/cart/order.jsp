@@ -154,7 +154,7 @@ cart.clear();
 <body>
 <%@ include file="/WEB-INF/includes/header.jspf" %>
 <div class="panel narrow" style="max-width:720px">
-  <h1>Order #<%= orderId %> completed.</h1>
+  <h1>Order #<%= orderId %> Completed</h1>
   <p>Thanks for shopping at LarpShop. Your flex props are on their way.</p>
   <table class="data" style="box-shadow:none">
     <thead><tr><th>Product</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Subtotal</th></tr></thead>

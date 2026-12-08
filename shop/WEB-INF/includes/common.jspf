@@ -365,7 +365,8 @@ private String believabilityBar(int believability)
         + "<small>" + believability + "% believable</small></div>";
 }
 
-private String renderProductCard(ResultSet rs) throws SQLException
+/** One product card. admin adds an "Edit Item" button beside Add to Cart. */
+private String renderProductCard(ResultSet rs, boolean admin) throws SQLException
 {
     int id = rs.getInt("productId");
     String name = rs.getString("productName");
@@ -402,9 +403,12 @@ private String renderProductCard(ResultSet rs) throws SQLException
         sb.append(believabilityBar(believability));
     sb.append("<div class=\"card-foot\"><span class=\"price\">").append(money(price)).append("</span>")
       .append(stockLabel(stock)).append("</div>");
-    sb.append("<form class=\"add-form\" method=\"post\" action=\"cart/addcart.jsp\">")
+    sb.append("<div class=\"card-actions\"><form class=\"add-form\" method=\"post\" action=\"cart/addcart.jsp\">")
       .append("<input type=\"hidden\" name=\"id\" value=\"").append(id).append("\">")
       .append("<button type=\"submit\" class=\"btn btn-gold btn-block\">Add to Cart</button></form>");
+    if (admin)
+        sb.append("<a class=\"btn btn-outline\" href=\"admin/productform.jsp?id=").append(id).append("&amp;from=product\">Edit Item</a>");
+    sb.append("</div>");
     sb.append("</div></article>");
     return sb.toString();
 }
@@ -415,7 +419,7 @@ private String renderProductCard(ResultSet rs) throws SQLException
  * the cart are excluded. Ties (and new customers) fall back to rating then sales.
  * Returns card HTML, or "" when there is nothing to recommend.
  */
-private String recommendationsFor(Connection con, Integer customerId, int limit) throws SQLException
+private String recommendationsFor(Connection con, Integer customerId, int limit, boolean admin) throws SQLException
 {
     StringBuilder sb = new StringBuilder();
     String sql;
@@ -460,14 +464,14 @@ private String recommendationsFor(Connection con, Integer customerId, int limit)
         try (ResultSet rs = ps.executeQuery())
         {
             while (rs.next())
-                sb.append(renderProductCard(rs));
+                sb.append(renderProductCard(rs, admin));
         }
     }
     return sb.toString();
 }
 
 /** "Customers who bought this also bought", topped up with same-category products. */
-private String alsoBought(Connection con, int productId, int limit) throws SQLException
+private String alsoBought(Connection con, int productId, int limit, boolean admin) throws SQLException
 {
     String sql = "SELECT TOP (?) " + PRODUCT_COLUMNS + ", COALESCE(co.together, 0) AS together "
         + PRODUCT_JOINS
@@ -487,7 +491,7 @@ private String alsoBought(Connection con, int productId, int limit) throws SQLEx
         try (ResultSet rs = ps.executeQuery())
         {
             while (rs.next())
-                sb.append(renderProductCard(rs));
+                sb.append(renderProductCard(rs, admin));
         }
     }
     return sb.toString();

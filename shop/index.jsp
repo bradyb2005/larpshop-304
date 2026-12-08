@@ -50,7 +50,7 @@ try (Connection con = getConnection())
             try (ResultSet rs = ps.executeQuery()) { personalized = rs.next() && rs.getInt(1) > 0; }
         }
     }
-    recommended = recommendationsFor(con, personalized ? homeCustomerId : null, 8);
+    recommended = recommendationsFor(con, personalized ? homeCustomerId : null, 8, sessionIsAdmin(session));
 }
 catch (SQLException ex)
 {

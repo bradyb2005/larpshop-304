@@ -239,7 +239,7 @@ else if (editing)
 </head>
 <body>
 <%@ include file="/WEB-INF/includes/header.jspf" %>
-<h1><%= editing ? "Edit product #" + productId : "Add a product" %></h1>
+<h1><%= editing ? "Edit Product #" + productId : "Add Product" %></h1>
 <%@ include file="/WEB-INF/includes/adminnav.jspf" %>
 <%= errorList(errors) %>
 <form method="post" action="admin/productform.jsp<%= editing ? "?id=" + productId + (fromProductPage ? "&amp;from=product" : "") : "" %>" class="panel" style="max-width:820px" enctype="multipart/form-data">

@@ -98,7 +98,7 @@ if ("POST".equalsIgnoreCase(request.getMethod()))
 <body>
 <%@ include file="/WEB-INF/includes/header.jspf" %>
 <div class="panel narrow" style="max-width:680px">
-  <h1>Create your account</h1>
+  <h1>Create Your Account</h1>
   <%= errorList(errors) %>
   <form method="post" action="account/register.jsp" novalidate>
     <%@ include file="/WEB-INF/includes/customerfields.jspf" %>

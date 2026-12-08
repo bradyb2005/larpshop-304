@@ -70,7 +70,7 @@ try (Connection con = getConnection())
         {
             while (rs.next())
             {
-                cards.append(renderProductCard(rs));
+                cards.append(renderProductCard(rs, sessionIsAdmin(session)));
                 count++;
             }
         }

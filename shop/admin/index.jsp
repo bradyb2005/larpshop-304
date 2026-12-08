@@ -7,8 +7,8 @@ String adminPage = "index";
 BigDecimal revenue = BigDecimal.ZERO;
 int orderCount = 0, customerCount = 0, pendingCount = 0;
 List<String[]> daily = new ArrayList<>();          // date, total, orders
-List<String[]> byCategory = new ArrayList<>();     // name, revenue
-List<String[]> topProducts = new ArrayList<>();    // name, units
+List<String[]> byCategory = new ArrayList<>();     // name, revenue, categoryId ("" if none)
+List<String[]> topProducts = new ArrayList<>();    // name, units, productId
 List<String[]> lowStock = new ArrayList<>();       // id, name, stock, category
 String error = null;
 
@@ -34,19 +34,19 @@ try (Connection con = getConnection(); Statement st = con.createStatement())
             daily.add(new String[] { rs.getDate(1).toString(), rs.getBigDecimal(2).toPlainString(), String.valueOf(rs.getInt(3)) });
     }
     try (ResultSet rs = st.executeQuery(
-             "SELECT COALESCE(c.categoryName, 'Uncategorized'), SUM(op.quantity * op.price) AS revenue "
+             "SELECT COALESCE(c.categoryName, 'Uncategorized'), SUM(op.quantity * op.price) AS revenue, c.categoryId "
            + "FROM orderproduct op JOIN product p ON p.productId = op.productId LEFT JOIN category c ON c.categoryId = p.categoryId "
-           + "GROUP BY c.categoryName ORDER BY revenue DESC"))
+           + "GROUP BY c.categoryId, c.categoryName ORDER BY revenue DESC"))
     {
         while (rs.next())
-            byCategory.add(new String[] { rs.getString(1), rs.getBigDecimal(2).toPlainString() });
+            byCategory.add(new String[] { rs.getString(1), rs.getBigDecimal(2).toPlainString(), rs.getString(3) == null ? "" : rs.getString(3) });
     }
     try (ResultSet rs = st.executeQuery(
-             "SELECT TOP 8 p.productName, SUM(op.quantity) AS units FROM orderproduct op "
-           + "JOIN product p ON p.productId = op.productId GROUP BY p.productName ORDER BY units DESC, p.productName"))
+             "SELECT TOP 8 p.productName, SUM(op.quantity) AS units, p.productId FROM orderproduct op "
+           + "JOIN product p ON p.productId = op.productId GROUP BY p.productId, p.productName ORDER BY units DESC, p.productName"))
     {
         while (rs.next())
-            topProducts.add(new String[] { rs.getString(1), String.valueOf(rs.getInt(2)) });
+            topProducts.add(new String[] { rs.getString(1), String.valueOf(rs.getInt(2)), String.valueOf(rs.getInt(3)) });
     }
     try (ResultSet rs = st.executeQuery(
              "SELECT p.productId, p.productName, COALESCE(SUM(pi.quantity), 0) AS stock, c.categoryName FROM product p "
@@ -81,6 +81,11 @@ for (int i = 0; i < byCategory.size(); i++)
     catValues.append(byCategory.get(i)[1]);
 }
 catLabels.append(']'); catValues.append(']');
+// Where each bar (and its label) links to: the category's shop page, the product's page.
+StringBuilder catLinks = new StringBuilder("[");
+for (int i = 0; i < byCategory.size(); i++)
+    catLinks.append(i > 0 ? "," : "").append(jsonString(byCategory.get(i)[2].isEmpty() ? "" : "products/listprod.jsp?category=" + byCategory.get(i)[2]));
+catLinks.append(']');
 StringBuilder prodLabels = new StringBuilder("["), prodValues = new StringBuilder("[");
 for (int i = 0; i < topProducts.size(); i++)
 {
@@ -89,6 +94,10 @@ for (int i = 0; i < topProducts.size(); i++)
     prodValues.append(topProducts.get(i)[1]);
 }
 prodLabels.append(']'); prodValues.append(']');
+StringBuilder prodLinks = new StringBuilder("[");
+for (int i = 0; i < topProducts.size(); i++)
+    prodLinks.append(i > 0 ? "," : "").append(jsonString("products/product.jsp?id=" + topProducts.get(i)[2]));
+prodLinks.append(']');
 BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDecimal.valueOf(orderCount), 2, RoundingMode.HALF_UP);
 %>
 <!DOCTYPE html>
@@ -147,8 +156,8 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
     <% } else { %>
     <ul class="dash-list">
       <% for (String[] l : lowStock) { int units = Integer.parseInt(l[2]); %>
-      <li><span class="with-icon"><%= rowIcon(l[3]) %><a class="row-link" href="admin/inventory.jsp?productId=<%= l[0] %>"><%= escapeHtml(l[1]) %></a></span>
-        <% if (units == 0) { %><span class="pill-out">Out</span><% } else { %><span class="pill-low"><%= units %> left</span><% } %></li>
+      <li><span class="with-icon"><%= rowIcon(l[3]) %><a class="row-link" href="admin/inventory.jsp?productId=<%= l[0] %>" title="<%= escapeHtml(l[1]) %>"><%= escapeHtml(l[1]) %></a></span>
+        <span class="stock-count<%= units == 0 ? " is-out" : "" %>"><%= units == 0 ? "Out of stock" : units + " left" %></span></li>
       <% } %>
     </ul>
     <% } %>
@@ -185,6 +194,19 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
   Chart.defaults.color = '#4a4a4a';
   Chart.defaults.plugins.legend.display = false;   // one series per chart: the title names it
   var grid = { color: '#ece6da' };
+  // Horizontal bar charts: clicking a bar or its label opens links[row]; the pointer shows over clickable rows.
+  var rowAt = function (chart, e) {
+    var y = chart.scales.y, a = chart.chartArea;
+    if (e.y < a.top || e.y > a.bottom || e.x > a.right) return -1;
+    var i = Math.round(y.getValueForPixel(e.y));
+    return i >= 0 && i < chart.data.labels.length ? i : -1;
+  };
+  // Listens on the whole canvas: Chart.js's own onClick only fires over the bars, not the names on the left.
+  var linkRows = function (chart, links) {
+    var at = function (e) { var i = rowAt(chart, Chart.helpers.getRelativePosition(e, chart)); return i >= 0 && links[i] ? i : -1; };
+    chart.canvas.addEventListener('click', function (e) { var i = at(e); if (i >= 0) window.location.href = links[i]; });
+    chart.canvas.addEventListener('mousemove', function (e) { chart.canvas.style.cursor = at(e) >= 0 ? 'pointer' : ''; });
+  };
   var bar = { backgroundColor: gold, hoverBackgroundColor: '#8c6828', borderRadius: 4, borderSkipped: 'start', maxBarThickness: 28 };
 
   new Chart(document.getElementById('dailyChart'), {
@@ -196,21 +218,21 @@ BigDecimal avgOrder = orderCount == 0 ? BigDecimal.ZERO : revenue.divide(BigDeci
       plugins: { tooltip: { callbacks: { title: function (items) { return shortDate(items[0].label) + ', ' + items[0].label.slice(0, 4); },
                                          label: function (c) { return ' ' + money.format(c.parsed.y); } } } } }
   });
-  new Chart(document.getElementById('categoryChart'), {
+  linkRows(new Chart(document.getElementById('categoryChart'), {
     type: 'bar',
     data: { labels: <%= catLabels %>, datasets: [Object.assign({ label: 'Revenue', data: <%= catValues %> }, bar)] },
     options: { indexAxis: 'y', maintainAspectRatio: false,
       scales: { x: { beginAtZero: true, grid: grid, border: { display: false }, ticks: { maxTicksLimit: 5, callback: function (v) { return wholeMoney.format(v); } } }, y: { grid: { display: false } } },
       plugins: { tooltip: { callbacks: { label: function (c) { return ' ' + money.format(c.parsed.x); } } } } }
-  });
-  new Chart(document.getElementById('productChart'), {
+  }), <%= catLinks %>);
+  linkRows(new Chart(document.getElementById('productChart'), {
     type: 'bar',
     data: { labels: <%= prodLabels %>, datasets: [Object.assign({ label: 'Units sold', data: <%= prodValues %> }, bar)] },
     options: { indexAxis: 'y', maintainAspectRatio: false,
       scales: { x: { beginAtZero: true, grid: grid, border: { display: false }, ticks: { precision: 0, maxTicksLimit: 6 } },
                 y: { grid: { display: false }, ticks: { callback: function (v) { var l = this.getLabelForValue(v); return l.length > 26 ? l.slice(0, 25) + '…' : l; } } } },
       plugins: { tooltip: { callbacks: { label: function (c) { return ' ' + c.parsed.x + ' units'; } } } } }
-  });
+  }), <%= prodLinks %>);
 })();
 </script>
 <% } %>

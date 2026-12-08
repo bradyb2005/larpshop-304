@@ -101,7 +101,7 @@ else
 <body>
 <%@ include file="/WEB-INF/includes/header.jspf" %>
 <div class="panel narrow" style="max-width:680px">
-  <h1>Edit account</h1>
+  <h1>Edit Account</h1>
   <%= errorList(errors) %>
   <form method="post" action="account/editaccount.jsp" novalidate>
     <%@ include file="/WEB-INF/includes/customerfields.jspf" %>

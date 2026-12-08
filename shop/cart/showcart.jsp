@@ -42,7 +42,7 @@ if (!cart.isEmpty())
 <%@ include file="/WEB-INF/includes/header.jspf" %>
 <% if (cart.isEmpty()) { %>
   <div class="panel center narrow">
-    <h1>Your shopping cart is empty!</h1>
+    <h1>Your Shopping Cart Is Empty!</h1>
     <p class="muted">Nothing here yet. Time to look rich.</p>
     <p><a class="btn btn-gold" href="products/listprod.jsp">Continue Shopping</a></p>
   </div>
