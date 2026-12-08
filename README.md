@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><em>Look rich. Spend less. Own nothing real.</em></p>
+<p align="center"><em>Look rich. Spend less.</em></p>
 
 # LarpShop
 
