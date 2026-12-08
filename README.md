@@ -18,7 +18,7 @@ LarpShop is a satirical luxury store that sells "flex props": things that look e
 | Name | Student number | Email |
 |---|---|---|
 | Brady Bracken | 40361743 | bradyryanbracken@gmail.com |
-| Harrison Kayihura | TODO | harrisonkayihura@gmail.com |
+| Harrison Kayihura | 91642389 | harrisonkayihura@gmail.com |
 
 ## Running the project
 
