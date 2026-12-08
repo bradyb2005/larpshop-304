@@ -24,8 +24,12 @@ session.removeAttribute("loginMessage");
   </form>
   <div class="test-logins">
     <p class="muted center"><small>Test accounts: fill in the form with</small></p>
-    <p class="center">
-      <button type="button" class="btn btn-outline btn-sm" data-user="arnold" data-pass="304Arnold!">Customer (arnold)</button>
+    <p class="center test-login-buttons">
+      <button type="button" class="btn btn-outline btn-sm" data-user="arnold" data-pass="304Arnold!">arnold</button>
+      <button type="button" class="btn btn-outline btn-sm" data-user="bobby" data-pass="304Bobby!">bobby</button>
+      <button type="button" class="btn btn-outline btn-sm" data-user="candace" data-pass="304Candace!">candace</button>
+      <button type="button" class="btn btn-outline btn-sm" data-user="darren" data-pass="304Darren!">darren</button>
+      <button type="button" class="btn btn-outline btn-sm" data-user="beth" data-pass="304Beth!">beth</button>
     </p>
   </div>
   <p class="center">New here? <a href="account/register.jsp">Create an account</a></p>

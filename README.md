@@ -78,7 +78,7 @@ docker exec cosc304-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -
 | `darren` | `304Darren!` | Customer |
 | `beth` | `304Beth!` | Customer |
 
-The login page has **Customer** and **Administrator** buttons that fill in `arnold` and `admin`. Only `admin` can open the admin pages.
+The login page has a button for each test customer that fills in the form. Only `admin` can open the admin pages.
 
 ## Feature walkthrough
 
