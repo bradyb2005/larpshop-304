@@ -13,12 +13,18 @@ COSC 304 Lab 10: Project Completion (development stream). A Java/JSP web store r
 
 LarpShop is a satirical luxury store that sells "flex props": things that look expensive but are cheap, hollow or don't work. Every product has a **believability** rating from 0 to 100%.
 
+## Live link
+
+**<https://larpshop.app>**
+
+Hosted on an Azure VM with Docker Compose. Caddy handles HTTPS.
+
 ## Group members
 
-| Name | Student number | Email |
-|---|---|---|
-| Brady Bracken | 40361743 | bradyryanbracken@gmail.com |
-| Harrison Kayihura | 91642389 | harrisonkayihura@gmail.com |
+| | Name | Student number | Email |
+|---|---|---|---|
+| <img src="shop/img/team/brady.jpg" alt="Brady Bracken" width="48"> | Brady Bracken | 40361743 | bradyryanbracken@gmail.com |
+| <img src="shop/img/team/harrison.jpg" alt="Harrison Kayihura" width="48"> | Harrison Kayihura | 91642389 | harrisonkayihura@gmail.com |
 
 ## Running the project
 
