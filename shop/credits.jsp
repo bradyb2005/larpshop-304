@@ -37,6 +37,7 @@ String[][] tools = {
 <%@ include file="/WEB-INF/includes/header.jspf" %>
 <h1>Credits</h1>
 <p class="muted team-intro">LarpShop was built by COSC 304 Group 63.</p>
+<div class="team-row">
 <div class="team">
   <% for (String[] m : team) { String photo = existingImage(m[2]); %>
   <article class="team-card panel">
@@ -68,6 +69,8 @@ String[][] tools = {
     </div>
   </article>
   <% } %>
+</div>
+<img class="team-meme" src="img/team/no-limit-to-the-larp.png" alt="There's no limit to the larp.">
 </div>
 <h2 class="tools-head">Goated AI Tools We Used</h2>
 <div class="tools">
