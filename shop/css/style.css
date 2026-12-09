@@ -131,6 +131,7 @@ h2 { font-size: 1.45rem; margin: 1.4em 0 .6em; }
 .btn-danger:hover { background: #8e1d17; }
 .btn-sm { padding: 5px 10px; font-size: .85rem; }
 .btn-block { display: block; width: 100%; }
+.test-login-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .btn[disabled] { opacity: .55; cursor: wait; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--bad); cursor: pointer; font: inherit; text-decoration: underline; }
 
@@ -452,7 +453,14 @@ details.sources summary { cursor: pointer; }
 
 /* ---------- credits page: one horizontal card per person, photo on the left ---------- */
 .team-intro { margin-top: -6px; }
-.team { display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin-top: 24px; }
+.team-row { display: flex; align-items: center; gap: 28px; margin-top: 24px; }
+.team { display: flex; flex-direction: column; gap: 20px; max-width: 900px; flex: 1 1 auto; min-width: 0; }
+/* "No limit to the larp" image to the right of the cards */
+.team-meme { flex: none; width: 340px; height: auto; border-radius: var(--radius, 12px); }
+@media (max-width: 1200px) {
+  .team-row { flex-direction: column; align-items: stretch; }
+  .team-meme { align-self: center; max-width: 100%; }
+}
 .team-card { position: relative; display: flex; align-items: center; gap: 32px; padding: 28px 32px; }
 /* GitHub / LinkedIn buttons in the card's top-right corner */
 .team-links { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; }

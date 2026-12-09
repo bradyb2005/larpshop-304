@@ -3,14 +3,17 @@
 <%
 // Credits for the two group members. Linked only from the footer.
 // A photo is shown if img/team/<file> exists; otherwise the person's initials.
-// name, email, photo, initials, bio ("" for none yet), GitHub URL, LinkedIn URL, Instagram URL ("" to hide)
+// name, email, photo, initials, bio ("" for none yet), GitHub URL, LinkedIn URL, Instagram URL ("" to hide), optional italic quote
 String[][] team = {
     { "Brady Bracken", "bradyryanbracken@gmail.com", "img/team/brady.jpg", "BB",
       "Brady Bracken, co-founder of LarpShop, is a third-year Computer Science student at UBC Okanagan. "
-    + "He larps as a professional singer while running the SUO Karaoke Club, and larps as a programmer too "
-    + "(bro really vibe-coded most of this site? \uD83D\uDE02\uD83D\uDE02)",
-      "https://github.com/bradyb2005/", "https://www.linkedin.com/in/bradyryanbracken/", "https://www.instagram.com/bradster_boi/" },
-    { "Harrison Kayihura", "harrisonkayihura@gmail.com", "img/team/harrison.jpg", "HK", "", "https://github.com/HKUBC", "", "" },
+    + "He larps as a professional singer while running the SUO Karaoke Club, and larps as a programmer too.",
+      "https://github.com/bradyb2005/", "https://www.linkedin.com/in/bradyryanbracken/", "https://www.instagram.com/bradster_boi/",
+      "Bro really vibe-coded most of this site? \uD83D\uDE02\uD83D\uDE02" },
+    { "Harrison Kayihura", "harrisonkayihura@gmail.com", "img/team/harrison.jpg", "HK",
+      "Harrison Kayihura, co-founder of LarpShop, is a Computer Science major at UBC Okanagan. "
+    + "A professional video game and anime larper, Harrison is also president of the SUO Chess Club.",
+      "https://github.com/HKUBC", "", "", "I larp everything." },
 };
 // AI tools we used: icon, name, made by, what it did here
 String[][] tools = {
@@ -34,6 +37,7 @@ String[][] tools = {
 <%@ include file="/WEB-INF/includes/header.jspf" %>
 <h1>Credits</h1>
 <p class="muted team-intro">LarpShop was built by COSC 304 Group 63.</p>
+<div class="team-row">
 <div class="team">
   <% for (String[] m : team) { String photo = existingImage(m[2]); %>
   <article class="team-card panel">
@@ -61,10 +65,12 @@ String[][] tools = {
     <div class="team-info">
       <h2><%= escapeHtml(m[0]) %></h2>
       <a class="team-email" href="mailto:<%= m[1] %>"><%= escapeHtml(m[1]) %></a>
-      <% if (!m[4].isEmpty()) { %><p class="team-bio"><%= escapeHtml(m[4]) %></p><% } else { %><p class="team-bio muted">Bio coming soon.</p><% } %>
+      <% if (!m[4].isEmpty()) { %><p class="team-bio"><%= escapeHtml(m[4]) %><% if (m.length > 8) { %>&#32;<em>&ldquo;<%= escapeHtml(m[8]) %>&rdquo;</em><% } %></p><% } else { %><p class="team-bio muted">Bio coming soon.</p><% } %>
     </div>
   </article>
   <% } %>
+</div>
+<img class="team-meme" src="img/team/no-limit-to-the-larp.png" alt="There's no limit to the larp.">
 </div>
 <h2 class="tools-head">Goated AI Tools We Used</h2>
 <div class="tools">
